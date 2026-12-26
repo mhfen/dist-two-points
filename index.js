@@ -3,7 +3,8 @@ const EARTH_RADIUS_M = (60 * 1.1515 * 1609.344 * 180) / Math.PI;
 const toRad = (deg) => (deg * Math.PI) / 180;
 
 /**
- * Great-circle distance between two coordinates, via the haversine formula.
+ * Great-circle distance between two coordinates. Uses the atan2 form,
+ * which stays precise for both tiny and near-antipodal distances.
  *
  * @param {number} lat1 Latitude of the first point in degrees
  * @param {number} lon1 Longitude of the first point in degrees
@@ -12,9 +13,15 @@ const toRad = (deg) => (deg * Math.PI) / 180;
  * @returns {number} Distance in meters, rounded to 2 decimals
  */
 export default function distTwoPoints(lat1, lon1, lat2, lon2) {
-  const a =
-    Math.sin(toRad(lat2 - lat1) / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(toRad(lon2 - lon1) / 2) ** 2;
-  const dist = 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
-  return Number(dist.toFixed(2));
+  const p1 = toRad(lat1);
+  const p2 = toRad(lat2);
+  const dLon = toRad(lon2 - lon1);
+
+  const y = Math.hypot(
+    Math.cos(p2) * Math.sin(dLon),
+    Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dLon),
+  );
+  const x = Math.sin(p1) * Math.sin(p2) + Math.cos(p1) * Math.cos(p2) * Math.cos(dLon);
+
+  return Number((EARTH_RADIUS_M * Math.atan2(y, x)).toFixed(2));
 }
