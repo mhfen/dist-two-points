@@ -85,6 +85,30 @@ Use `latLon` or `lonLat` to specify the order of a two-element array,
 `Float32Array` or `Float64Array`. These helpers default to degrees.
 Passing a bare array to `distance` or mixing field names on a point throws `TypeError`.
 
+### WGS84 UTM coordinates
+
+Convert each point with its own zone before measuring across a zone boundary.
+These positions sit on opposite sides of the Greenwich meridian.
+
+```javascript
+import { distance, utm } from 'dist-two-points';
+
+const west = utm({ zone: 30, hemisphere: 'N', easting: 709787.36, northing: 5654080.655 });
+const east = utm({ zone: 31, hemisphere: 'N', easting: 290212.64, northing: 5654080.655 });
+distance(west, east); // ~1403.95 m
+```
+
+`utm` returns `{ lat, lon }` in degrees. Supply an integer zone from 1 to 60,
+hemisphere `N` or `S`, easting from 100000 to 900000 m and northing from 0 to
+10000000 m. Only WGS84 is supported. You may specify `datum: 'WGS84'`.
+The latitude must fall between 80°S and 84°N. Adjacent zone projections are
+allowed, so verify the zone against the source. For planar distances within
+one grid, use Cartesian mode with easting as x and northing as y.
+
+The inverse projection uses [Karney’s sixth-order Krüger series](https://arxiv.org/abs/1002.1417).
+Tests check position error against PROJ fixtures within 1 mm, independently
+of the geodesic solver. Source coordinate rounding can add further error.
+
 ### Angle text
 
 Use `parseAngle(text, axis)` to convert one angle to decimal degrees.

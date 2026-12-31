@@ -19,6 +19,15 @@ export type GeographicPoint =
       bbox?: readonly number[];
     };
 
+export type UtmPoint = {
+  zone: number;
+  hemisphere: 'N' | 'S';
+  easting: number;
+  northing: number;
+  datum?: 'WGS84';
+};
+export function utm(point: UtmPoint): LatLon;
+
 export function parseAngle(text: string, axis: 'lat' | 'lon'): number;
 export type AnglePair = readonly [number, number] | Float32Array | Float64Array;
 export type AngleOptions = { unit?: 'degrees' | 'radians' };

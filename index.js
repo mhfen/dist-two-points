@@ -2,6 +2,7 @@ import { inverseDistance, WGS84 } from './geodesic.js';
 import { cartesianPoint, geographicPoint } from './points.js';
 import { assertFields, assertObject, finiteNumber } from './validation.js';
 
+export { utm } from './utm.js';
 export { parseAngle } from './angle.js';
 export { latLon, lonLat } from './points.js';
 
