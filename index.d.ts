@@ -19,6 +19,7 @@ export type GeographicPoint =
       bbox?: readonly number[];
     };
 
+export function parseAngle(text: string, axis: 'lat' | 'lon'): number;
 export type AnglePair = readonly [number, number] | Float32Array | Float64Array;
 export type AngleOptions = { unit?: 'degrees' | 'radians' };
 export function latLon(pair: AnglePair, options?: AngleOptions): LatLon;

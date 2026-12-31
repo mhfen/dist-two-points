@@ -2,6 +2,7 @@ import { inverseDistance } from './geodesic.js';
 import { cartesianPoint, geographicPoint } from './points.js';
 import { assertFields, assertObject, finiteNumber } from './validation.js';
 
+export { parseAngle } from './angle.js';
 export { latLon, lonLat } from './points.js';
 
 // Spherical Earth radius implied by the original 1.1515 statute miles per nautical mile.

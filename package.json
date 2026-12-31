@@ -12,6 +12,7 @@
   "types": "./index.d.ts",
   "files": [
     "index.js",
+    "angle.js",
     "geodesic.js",
     "points.js",
     "validation.js",

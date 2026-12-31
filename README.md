@@ -57,6 +57,27 @@ Use `latLon` or `lonLat` to specify the order of a two-element array,
 `Float32Array` or `Float64Array`. These helpers default to degrees.
 Passing a bare array to `distance` or mixing field names on a point throws `TypeError`.
 
+### Angle text
+
+Use `parseAngle(text, axis)` to convert one angle to decimal degrees.
+
+```javascript
+import { parseAngle } from 'dist-two-points';
+
+parseAngle('-0.25', 'lat'); // -0.25
+parseAngle('73° 30.6′ W', 'lon'); // -73.51
+parseAngle('40° 30′ 45″ N', 'lat'); // 40.5125
+parseAngle('90° 0′ 1″ N', 'lat'); // throws RangeError
+```
+
+Use a leading `+` or `-`, or a case-insensitive suffix (`N`/`S` for `lat`, `E`/`W`
+for `lon`). Combining them throws `TypeError`. The degree symbol is optional
+for decimal degrees. For multiple fields, use all the symbols shown above
+or separate numbers with whitespace alone. ASCII quotes (`'`, `"`) work in
+place of `′` and `″`. Whitespace around symbols and the suffix is optional.
+Only the last field may have a fractional part. Minutes and seconds must be
+below 60. Commas, colons, coordinate pairs and trailing text are unsupported.
+
 ### Cartesian distance
 
 Use the same axes, origin and scale for both points. Projected coordinates give
