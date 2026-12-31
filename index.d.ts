@@ -1,6 +1,29 @@
 export default function distTwoPoints(lat1: number, lon1: number, lat2: number, lon2: number): number;
 
-export type GeographicPoint = { lat: number; lon: number };
+export type LatLon = { lat: number; lon: number; heightM?: number };
+export type GeoJSONPoint = {
+  type: 'Point';
+  coordinates: readonly number[];
+  bbox?: readonly number[];
+};
+export type GeographicPoint =
+  | (LatLon & { lng?: never })
+  | { lat: number; lng: number; lon?: never; heightM?: number }
+  | { latitude: number; longitude: number; heightM?: number }
+  | GeoJSONPoint
+  | {
+      type: 'Feature';
+      geometry: GeoJSONPoint;
+      properties?: object | null;
+      id?: string | number;
+      bbox?: readonly number[];
+    };
+
+export type AnglePair = readonly [number, number] | Float32Array | Float64Array;
+export type AngleOptions = { unit?: 'degrees' | 'radians' };
+export function latLon(pair: AnglePair, options?: AngleOptions): LatLon;
+export function lonLat(pair: AnglePair, options?: AngleOptions): LatLon;
+
 export type Unit = 'm' | 'km' | 'ft' | 'mi' | 'nmi';
 export type SurfaceOptions = { unit?: Unit; inputUnit?: never } & (
   | { model?: 'ellipsoid'; radiusM?: never }

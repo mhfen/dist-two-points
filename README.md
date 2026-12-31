@@ -38,6 +38,25 @@ Invalid shapes, numeric strings, unknown fields and conflicting options throw
 `TypeError`. Nonfinite and out-of-range numbers throw `RangeError`.
 For example, `distance(a, { lat: 91, lon: 0 })` reports an invalid `b.lat`.
 
+### Geographic inputs
+
+Mix `{ lat, lon }`, `{ lat, lng }`, `{ latitude, longitude }`, GeoJSON Points and
+Features containing a Point. GeoJSON uses longitude first in decimal degrees.
+Surface distance ignores the optional ellipsoidal height in meters supplied as
+`heightM` on named coordinates or as a third GeoJSON ordinate.
+
+```javascript
+import { distance, latLon, lonLat } from 'dist-two-points';
+
+distance({ lat: 40, lng: -73 }, { type: 'Point', coordinates: [-71, 42, 12] });
+distance(lonLat([-73, 40]), { latitude: 42, longitude: -71 });
+latLon(new Float64Array([0, Math.PI / 2]), { unit: 'radians' }); // { lat: 0, lon: 90 }
+```
+
+Use `latLon` or `lonLat` to specify the order of a two-element array,
+`Float32Array` or `Float64Array`. These helpers default to degrees.
+Passing a bare array to `distance` or mixing field names on a point throws `TypeError`.
+
 ### Cartesian distance
 
 Use the same axes, origin and scale for both points. Projected coordinates give
