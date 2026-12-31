@@ -4,7 +4,7 @@ export function assertObject(value, name) {
   }
 }
 
-const optionalModelKeys = ['radiusM', 'inputUnit'];
+const optionalModelKeys = ['radiusM', 'inputUnit', 'ellipsoid'];
 
 export function assertFields(value, name, allowed) {
   for (const key of Reflect.ownKeys(value)) {

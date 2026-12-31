@@ -1,4 +1,4 @@
-import { inverseDistance } from './geodesic.js';
+import { inverseDistance, WGS84 } from './geodesic.js';
 import { cartesianPoint, geographicPoint } from './points.js';
 import { assertFields, assertObject, finiteNumber } from './validation.js';
 
@@ -46,17 +46,41 @@ function unitScale(unit, name) {
   return metersPerUnit[unit];
 }
 
+const GRS80 = Object.freeze({ semiMajorAxisM: 6378137, flattening: 1 / 298.257222101 });
+
+function resolveEllipsoid(value = 'WGS84') {
+  if (value === 'WGS84') return WGS84;
+  if (value === 'GRS80') return GRS80;
+  const name = 'options.ellipsoid';
+  assertObject(value, name);
+  assertFields(value, name, ['semiMajorAxisM', 'flattening']);
+  const semiMajorAxisM = finiteNumber(value.semiMajorAxisM, name + '.semiMajorAxisM');
+  const flattening = finiteNumber(value.flattening, name + '.flattening');
+  if (semiMajorAxisM <= 0) throw new RangeError(name + '.semiMajorAxisM must be positive');
+  // Computing 1 - polarRadius / equatorialRadius can round just above the limit.
+  if (flattening < 0 || flattening > 0.01 + Number.EPSILON / 2) {
+    throw new RangeError(name + '.flattening must be between 0 and 0.01');
+  }
+  return { semiMajorAxisM, flattening: Math.min(flattening, 0.01) };
+}
+
 function surfaceDistance(a, b, options) {
   const { model = 'ellipsoid' } = options;
   if (model === 'ellipsoid') {
-    assertFields(options, 'options', ['model', 'unit']);
-    return inverseDistance(a, b);
+    assertFields(options, 'options', ['model', 'unit', 'ellipsoid']);
+    const ellipsoid = resolveEllipsoid(options.ellipsoid);
+    if (ellipsoid.flattening === 0) return sphereDistance(a, b, ellipsoid.semiMajorAxisM);
+    return inverseDistance(a, b, ellipsoid);
   }
   if (model !== 'sphere') throw new TypeError('Invalid options.model');
   assertFields(options, 'options', ['model', 'unit', 'radiusM']);
   const radius = finiteNumber(options.radiusM, 'options.radiusM');
   if (radius <= 0) throw new RangeError('options.radiusM must be positive');
 
+  return sphereDistance(a, b, radius);
+}
+
+function sphereDistance(a, b, radius) {
   // Longitude is immaterial at a pole. Both ends of the longitude range coincide.
   if (Math.abs(a.lat) === 90 || Math.abs(b.lat) === 90) return radius * toRad(Math.abs(a.lat - b.lat));
   const delta = Math.abs(a.lon - b.lon);

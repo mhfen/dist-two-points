@@ -26,14 +26,15 @@ export function latLon(pair: AnglePair, options?: AngleOptions): LatLon;
 export function lonLat(pair: AnglePair, options?: AngleOptions): LatLon;
 
 export type Unit = 'm' | 'km' | 'ft' | 'mi' | 'nmi';
+export type Ellipsoid = 'WGS84' | 'GRS80' | { semiMajorAxisM: number; flattening: number };
 export type SurfaceOptions = { unit?: Unit; inputUnit?: never } & (
-  | { model?: 'ellipsoid'; radiusM?: never }
-  | { model: 'sphere'; radiusM: number }
+  | { model?: 'ellipsoid'; ellipsoid?: Ellipsoid; radiusM?: never }
+  | { model: 'sphere'; ellipsoid?: never; radiusM: number }
 );
 
 export type CartesianPoint2D = { x: number; y: number; z?: never };
 export type CartesianPoint3D = { x: number; y: number; z: number };
-export type CartesianOptions = { model: 'cartesian'; unit?: Unit; inputUnit?: Unit; radiusM?: never };
+export type CartesianOptions = { model: 'cartesian'; ellipsoid?: never; unit?: Unit; inputUnit?: Unit; radiusM?: never };
 export type DistanceOptions = SurfaceOptions;
 
 /** Unrounded surface distance. Defaults to WGS84 and meters. */
