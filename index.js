@@ -1,5 +1,5 @@
 import { inverseDistance } from './geodesic.js';
-import { geographicPoint } from './points.js';
+import { cartesianPoint, geographicPoint } from './points.js';
 import { assertFields, assertObject, finiteNumber } from './validation.js';
 
 // Spherical Earth radius implied by the original 1.1515 statute miles per nautical mile.
@@ -60,10 +60,34 @@ function surfaceDistance(a, b, options) {
   return radius * centralAngle(a.lat, 0, b.lat, Math.min(delta, 360 - delta));
 }
 
+function cartesianDistance(a, b, scale = 1) {
+  if (('z' in a) !== ('z' in b)) throw new TypeError('a and b must have the same dimensions');
+
+  function norm(divisor) {
+    const dx = a.x / divisor - b.x / divisor;
+    const dy = a.y / divisor - b.y / divisor;
+    if (!('z' in a)) return Math.hypot(dx, dy);
+    return Math.hypot(dx, dy, a.z / divisor - b.z / divisor);
+  }
+
+  const length = norm(1);
+  // Opposite extremes can overflow before conversion to a larger unit.
+  if (!Number.isFinite(length)) return finiteNumber(norm(4) * (4 * scale), 'distance');
+  const result = length * scale;
+  if (result === 0 && length > 0) throw new RangeError('distance underflow');
+  return finiteNumber(result, 'distance');
+}
+
 export function distance(a, b, options = {}) {
   assertObject(options, 'options');
   const { unit = 'm' } = options;
   const scale = unitScale(unit, 'options.unit');
+  if (options.model === 'cartesian') {
+    assertFields(options, 'options', ['model', 'unit', 'inputUnit']);
+    const { inputUnit = 'm' } = options;
+    const ratio = unitScale(inputUnit, 'options.inputUnit') / scale;
+    return cartesianDistance(cartesianPoint(a, 'a'), cartesianPoint(b, 'b'), ratio);
+  }
   const meters = surfaceDistance(geographicPoint(a, 'a'), geographicPoint(b, 'b'), options);
   return finiteNumber(meters / scale, 'distance');
 }
