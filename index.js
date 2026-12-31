@@ -1,3 +1,7 @@
+import { inverseDistance } from './geodesic.js';
+import { geographicPoint } from './points.js';
+import { assertFields, assertObject, finiteNumber } from './validation.js';
+
 // Spherical Earth radius implied by the original 1.1515 statute miles per nautical mile.
 const EARTH_RADIUS_M = (60 * 1.1515 * 1609.344 * 180) / Math.PI;
 const toRad = (deg) => (deg * Math.PI) / 180;
@@ -13,6 +17,10 @@ const toRad = (deg) => (deg * Math.PI) / 180;
  * @returns {number} Distance in meters, rounded to 2 decimals
  */
 export default function distTwoPoints(lat1, lon1, lat2, lon2) {
+  return Number((EARTH_RADIUS_M * centralAngle(lat1, lon1, lat2, lon2)).toFixed(2));
+}
+
+function centralAngle(lat1, lon1, lat2, lon2) {
   const p1 = toRad(lat1);
   const p2 = toRad(lat2);
   const dLon = toRad(lon2 - lon1);
@@ -23,5 +31,39 @@ export default function distTwoPoints(lat1, lon1, lat2, lon2) {
   );
   const x = Math.sin(p1) * Math.sin(p2) + Math.cos(p1) * Math.cos(p2) * Math.cos(dLon);
 
-  return Number((EARTH_RADIUS_M * Math.atan2(y, x)).toFixed(2));
+  return Math.atan2(y, x);
+}
+
+const metersPerUnit = { m: 1, km: 1000, ft: 0.3048, mi: 1609.344, nmi: 1852 };
+
+function unitScale(unit, name) {
+  if (typeof unit !== 'string' || !Object.hasOwn(metersPerUnit, unit)) {
+    throw new TypeError(`Invalid ${name}`);
+  }
+  return metersPerUnit[unit];
+}
+
+function surfaceDistance(a, b, options) {
+  const { model = 'ellipsoid' } = options;
+  if (model === 'ellipsoid') {
+    assertFields(options, 'options', ['model', 'unit']);
+    return inverseDistance(a, b);
+  }
+  if (model !== 'sphere') throw new TypeError('Invalid options.model');
+  assertFields(options, 'options', ['model', 'unit', 'radiusM']);
+  const radius = finiteNumber(options.radiusM, 'options.radiusM');
+  if (radius <= 0) throw new RangeError('options.radiusM must be positive');
+
+  // Longitude is immaterial at a pole. Both ends of the longitude range coincide.
+  if (Math.abs(a.lat) === 90 || Math.abs(b.lat) === 90) return radius * toRad(Math.abs(a.lat - b.lat));
+  const delta = Math.abs(a.lon - b.lon);
+  return radius * centralAngle(a.lat, 0, b.lat, Math.min(delta, 360 - delta));
+}
+
+export function distance(a, b, options = {}) {
+  assertObject(options, 'options');
+  const { unit = 'm' } = options;
+  const scale = unitScale(unit, 'options.unit');
+  const meters = surfaceDistance(geographicPoint(a, 'a'), geographicPoint(b, 'b'), options);
+  return finiteNumber(meters / scale, 'distance');
 }

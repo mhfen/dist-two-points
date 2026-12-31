@@ -17,6 +17,29 @@ $ yarn add dist-two-points
 
 ## Usage
 
+Use `distance(a, b, options?)` for the shortest surface distance on the WGS84 ellipsoid.
+The result is an unrounded number in meters by default. Round only for display.
+
+```javascript
+import { distance } from 'dist-two-points';
+
+const a = { lat: 0, lon: 0 };
+const b = { lat: 0, lon: 1 };
+distance(a, b); // ~111319.490793 m
+distance(a, b, { model: 'ellipsoid', unit: 'km' }).toFixed(2); // '111.32'
+distance(a, b, { model: 'sphere', radiusM: 6371000 }); // ~111194.926645 m
+```
+
+Supply numeric degrees with `lat` in [−90, 90] and `lon` in [−180, 180].
+The `sphere` model requires a positive `radiusM` in meters.
+Choose an output `unit` of `m`, `km`, `ft`, `mi` or `nmi`.
+
+Invalid shapes, numeric strings, unknown fields and conflicting options throw
+`TypeError`. Nonfinite and out-of-range numbers throw `RangeError`.
+For example, `distance(a, { lat: 91, lon: 0 })` reports an invalid `b.lat`.
+
+### Legacy spherical distance
+
 ```javascript
 import distTwoPoints from 'dist-two-points';
 
