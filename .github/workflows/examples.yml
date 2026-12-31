@@ -1,0 +1,52 @@
+name: Publish examples
+on:
+  push:
+    branches: [master]
+    paths:
+      - examples/**
+      - index.html
+      - '*.js'
+      - 'LICENSE*'
+      - package.json
+      - .github/workflows/examples.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Stage calculator and published modules
+        run: |
+          mkdir -p site/examples
+          cp index.html LICENSE LICENSE-GeographicLib site/
+          cp examples/index.html examples/calculator.js site/examples/
+          node <<'JS'
+          const { copyFileSync } = require('node:fs');
+          for (const file of require('./package.json').files) {
+            if (file.endsWith('.js')) copyFileSync(file, 'site/' + file);
+          }
+          JS
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
