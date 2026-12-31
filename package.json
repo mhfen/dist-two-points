@@ -1,7 +1,7 @@
 {
   "name": "dist-two-points",
   "version": "2.0.0",
-  "description": "A JavaScript utility for finding the distance between two points given latitude and longitude",
+  "description": "Calculate geographic and Cartesian distances in JavaScript with WGS84, custom ellipsoids and TypeScript types. Zero dependencies.",
   "type": "module",
   "exports": {
     ".": {
@@ -30,13 +30,22 @@
     "url": "git+https://github.com/mhfen/dist-two-points.git"
   },
   "keywords": [
+    "distance",
+    "coordinates",
     "latitude",
     "longitude",
-    "distance",
-    "points",
-    "two",
-    "miles",
-    "meters"
+    "geodesic",
+    "geodesy",
+    "wgs84",
+    "ellipsoid",
+    "great-circle",
+    "cartesian",
+    "euclidean",
+    "geojson",
+    "utm",
+    "mgrs",
+    "typescript",
+    "zero-dependencies"
   ],
   "author": "Matt Fender <mhfender@gmail.com>",
   "license": "MIT",
