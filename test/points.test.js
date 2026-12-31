@@ -54,3 +54,44 @@ test('validates pair shape, units and ranges before returning a point', () => {
   assert.throws(() => lonLat([0, 2], { unit: 'radians' }), RangeError);
   assert.throws(() => latLon([0, 181]), RangeError);
 });
+
+test('accepts only the rounded Float32 radian boundaries for both orders', () => {
+  const options = { unit: 'radians' };
+  for (const sign of [-1, 1]) {
+    for (const helper of [latLon, lonLat]) {
+      const pair = new Float32Array([sign * Math.PI / 2, sign * Math.PI]);
+      if (helper === lonLat) pair.reverse();
+      assert.deepEqual(helper(pair, options), { lat: sign * 90, lon: sign * 180 });
+      assert.throws(() => helper(new Float64Array(pair), options), RangeError);
+      assert.throws(() => helper([...pair], options), RangeError);
+      for (const index of [0, 1]) {
+        const outside = pair.slice();
+        new Uint32Array(outside.buffer)[index]++;
+        assert.throws(() => helper(outside, options), RangeError);
+      }
+    }
+  }
+});
+
+test('treats undefined height and unused longitude aliases as omitted', () => {
+  assert.deepEqual(geographicPoint({ ...a, lng: undefined, heightM: undefined }, 'a'), a);
+  assert.deepEqual(geographicPoint({ lat: 40, lng: -73, lon: undefined }, 'a'), a);
+  assert.throws(() => distance({ ...a, lng: null }, b), TypeError);
+  assert.throws(() => distance({ ...a, unknown: undefined }, b), TypeError);
+});
+
+test('uses own coordinates before inherited aliases and supports getter-only points', () => {
+  class Point {
+    lat = 40;
+    lon = -73;
+    get type() { throw new Error('unexpected type'); }
+    get lng() { throw new Error('unexpected lng'); }
+    get latitude() { throw new Error('unexpected latitude'); }
+    get longitude() { throw new Error('unexpected longitude'); }
+  }
+  class GetterPoint {
+    get lat() { return 40; }
+    get lng() { return -73; }
+  }
+  assert.equal(distance(new Point(), new GetterPoint()), 0);
+});

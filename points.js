@@ -29,13 +29,24 @@ function geoJSONPoint(point, name) {
 
 export function geographicPoint(point, name) {
   assertObject(point, name);
-  if ('type' in point) return geoJSONPoint(point, name);
-  const longForm = 'latitude' in point || 'longitude' in point;
-  const lat = longForm ? 'latitude' : 'lat';
-  const lon = longForm ? 'longitude' : 'lng' in point ? 'lng' : 'lon';
-  assertFields(point, name, [lat, lon, 'heightM']);
-  const result = coordinates(point[lat], point[lon], `${name}.${lat}`, `${name}.${lon}`);
-  if ('heightM' in point) result.heightM = finiteNumber(point.heightM, `${name}.heightM`);
+  const own = (key) => Object.hasOwn(point, key);
+  const has = ['lat', 'lon', 'lng', 'latitude', 'longitude', 'type'].some(own)
+    ? own : (key) => key in point;
+  if (has('type')) return geoJSONPoint(point, name);
+  let result;
+  if (has('latitude') || has('longitude')) {
+    assertFields(point, name, ['latitude', 'longitude', 'heightM']);
+    result = coordinates(point.latitude, point.longitude, `${name}.latitude`, `${name}.longitude`);
+  } else {
+    assertFields(point, name, ['lat', 'lon', 'lng', 'heightM']);
+    const lon = has('lon') ? point.lon : undefined;
+    const lng = has('lng') ? point.lng : undefined;
+    if (lon !== undefined && lng !== undefined) throw new TypeError(`Conflicting ${name}.lon and ${name}.lng`);
+    const key = lng === undefined ? 'lon' : 'lng';
+    result = coordinates(point.lat, lng === undefined ? lon : lng, `${name}.lat`, `${name}.${key}`);
+  }
+  const height = point.heightM;
+  if (height !== undefined) result.heightM = finiteNumber(height, `${name}.heightM`);
   return result;
 }
 
@@ -47,11 +58,20 @@ function orderedPair(pair, options, latIndex) {
   assertFields(options, 'options', ['unit']);
   const { unit = 'degrees' } = options;
   if (unit !== 'degrees' && unit !== 'radians') throw new TypeError('Invalid options.unit');
-  const factor = unit === 'degrees' ? 1 : 180 / Math.PI;
+  function degrees(value, limit, name) {
+    finiteNumber(value, name);
+    if (unit === 'degrees') return value;
+    // Float32 rounds both radian limits slightly outward.
+    if (pair instanceof Float32Array && Math.abs(value) === Math.fround(limit * Math.PI / 180)) {
+      return Math.sign(value) * limit;
+    }
+    return value * (180 / Math.PI);
+  }
+
   const latName = `pair[${latIndex}]`;
   const lonName = `pair[${1 - latIndex}]`;
-  const lat = finiteNumber(pair[latIndex], latName) * factor;
-  const lon = finiteNumber(pair[1 - latIndex], lonName) * factor;
+  const lat = degrees(pair[latIndex], 90, latName);
+  const lon = degrees(pair[1 - latIndex], 180, lonName);
   return coordinates(lat, lon, latName, lonName);
 }
 
