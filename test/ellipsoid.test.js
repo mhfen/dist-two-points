@@ -26,6 +26,12 @@ test('matches Mars and near-antipodal references at the upper flattening limit',
   assert.ok(Math.abs(meters - 19936351.55632467) <= 1e-6);
 });
 
+test('accepts roundoff when computing the upper flattening limit from radii', () => {
+  const fromRadii = { semiMajorAxisM: 100, flattening: 1 - 99 / 100 };
+  const limit = { semiMajorAxisM: 100, flattening: 0.01 };
+  assert.equal(distance(a, b, { ellipsoid: fromRadii }), distance(a, b, { ellipsoid: limit }));
+});
+
 test('zero flattening uses the supplied radius as a sphere', () => {
   const ellipsoid = { semiMajorAxisM: 1234, flattening: 0 };
   assert.equal(distance(a, b, { ellipsoid }), distance(a, b, { model: 'sphere', radiusM: 1234 }));

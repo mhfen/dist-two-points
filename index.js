@@ -57,8 +57,11 @@ function resolveEllipsoid(value = 'WGS84') {
   const semiMajorAxisM = finiteNumber(value.semiMajorAxisM, name + '.semiMajorAxisM');
   const flattening = finiteNumber(value.flattening, name + '.flattening');
   if (semiMajorAxisM <= 0) throw new RangeError(name + '.semiMajorAxisM must be positive');
-  if (flattening < 0 || flattening > 0.01) throw new RangeError(name + '.flattening must be between 0 and 0.01');
-  return { semiMajorAxisM, flattening };
+  // Computing 1 - polarRadius / equatorialRadius can round just above the limit.
+  if (flattening < 0 || flattening > 0.01 + Number.EPSILON / 2) {
+    throw new RangeError(name + '.flattening must be between 0 and 0.01');
+  }
+  return { semiMajorAxisM, flattening: Math.min(flattening, 0.01) };
 }
 
 function surfaceDistance(a, b, options) {
