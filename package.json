@@ -26,6 +26,7 @@
   ],
   "sideEffects": false,
   "scripts": {
+    "benchmark": "node benchmark/run.js",
     "test": "node --test test/*.test.js"
   },
   "repository": {

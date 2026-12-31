@@ -197,3 +197,5 @@ distTwoPoints(37.4219752, -122.084076, 37.3348136, -122.0091032); // 11739.07
 ## Contributing
 
 Check [open issues](https://github.com/mhfen/dist-two-points/issues) before starting work. Add tests for your change, run `npm test` on Node 20 or newer and open a pull request against `master`. Report vulnerabilities [privately](https://github.com/mhfen/dist-two-points/security/advisories/new).
+
+Run `npm run benchmark` to measure the utilities. See [benchmark instructions](benchmark/README.md) for workload filters and comparisons between checkouts.
