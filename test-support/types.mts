@@ -1,4 +1,4 @@
-import { distance, mgrs, type MgrsPoint, type CartesianOptions, type DistanceOptions, type GeographicPoint } from '../index.js';
+import { bng, distance, mgrs, type MgrsPoint, type CartesianOptions, type DistanceOptions, type GeographicPoint } from '../index.js';
 
 const geographicDistance = (a: GeographicPoint, b: GeographicPoint, options: DistanceOptions) =>
   distance(a, b, options);
@@ -22,3 +22,7 @@ const cell: MgrsPoint = { ...mgrs('15SWC8081751205'), heightM: 10 };
 distance(cell, { ...cell, heightM: 20 }, chord);
 // @ts-expect-error MGRS points use lon only.
 const ambiguousCell: MgrsPoint = { ...cell, lng: 20 };
+
+distance(bng('TG 514 131'), bng({ easting: 651409.903, northing: 313177.270 }));
+// @ts-expect-error British National Grid coordinates use OSGB36.
+bng({ easting: 530000, northing: 180000, datum: 'WGS84' });

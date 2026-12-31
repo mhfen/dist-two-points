@@ -85,6 +85,29 @@ Use `latLon` or `lonLat` to specify the order of a two-element array,
 `Float32Array` or `Float64Array`. These helpers default to degrees.
 Passing a bare array to `distance` or mixing field names on a point throws `TypeError`.
 
+### British National Grid
+
+Use `bng` for [OSGB36 / British National Grid](https://epsg.io/27700) coordinates
+in Great Britain. It returns approximate WGS84 `{ lat, lon }` in degrees.
+
+```javascript
+import { bng, distance } from 'dist-two-points';
+
+const point = bng({ easting: 651409.903, northing: 313177.270 });
+const center = bng('TG 51409 13177'); // also TG5140913177
+distance(point, center); // ~0.46 m within the same grid cell
+```
+
+Numeric coordinates keep their supplied precision. Eastings must be in
+[0, 700000) m and northings in [0, 1300000) m. The optional `datum` must be
+`'OSGB36'`. Text references use two square letters and zero to five digits
+per axis. Each additional digit per axis reduces the cell width tenfold,
+from 100 km to 1 m. A reference represents the cell center.
+
+The inverse projection uses Airy 1830. The [EPSG:1314](https://epsg.io/1314)
+datum transformation can introduce several meters of positional uncertainty
+even for precise inputs. For survey work, use [Ordnance Survey’s OSTN15](https://www.ordnancesurvey.co.uk/geodesy-positioning/os-net/accuracy).
+
 ### WGS84 UTM coordinates
 
 Convert each point with its own zone before measuring across a zone boundary.
