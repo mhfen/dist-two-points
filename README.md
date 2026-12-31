@@ -38,6 +38,34 @@ Invalid shapes, numeric strings, unknown fields and conflicting options throw
 `TypeError`. Nonfinite and out-of-range numbers throw `RangeError`.
 For example, `distance(a, { lat: 91, lon: 0 })` reports an invalid `b.lat`.
 
+### Reference ellipsoids
+
+Select the surface that matches your coordinates. Changing the ellipsoid does
+not transform coordinates between datums or epochs.
+
+| Preset | Equatorial radius (m) | Inverse flattening |
+| --- | ---: | ---: |
+| [WGS84](https://earth-info.nga.mil/?action=wgs84&dir=wgs84) (default) | 6378137 | 298.257223563 |
+| [GRS80](https://www.ngs.noaa.gov/CORS/Articles/SolerEisemannJSE.pdf#page=5) | 6378137 | 298.257222101 |
+
+For a custom surface, supply a positive finite equatorial radius in meters and
+`flattening` from 0 to 0.01 inclusive. Compute flattening as one minus the ratio
+of polar to equatorial radius. Zero gives a sphere.
+
+```javascript
+const start = { lat: 40, lon: -73 };
+const end = { lat: -34, lon: 151 };
+distance(start, end, { model: 'ellipsoid', ellipsoid: 'GRS80' });
+
+const mars = { semiMajorAxisM: 3396190, flattening: 1 - 3376200 / 3396190 };
+distance(start, end, { ellipsoid: mars }); // ~8560906.99756008 m
+```
+
+The [Mars ellipsoid](https://astropedia.astrogeology.usgs.gov/alfresco/d/d/workspace/SpacesStore/cff0ec29-ce29-4c39-a361-1500af5b696b/Duxbury.pdf#page=2)
+example uses geodetic latitude. Its result matched the PROJ reference to within
+1 nanometer on Node 20. This comparison measures agreement between calculations,
+not the physical accuracy of the surface model.
+
 ### Geographic inputs
 
 Mix `{ lat, lon }`, `{ lat, lng }`, `{ latitude, longitude }`, GeoJSON Points and

@@ -68,3 +68,9 @@ test('allows forwarded undefined fields across Cartesian and surface options', (
   const origin = { x: 0, y: 0 };
   assert.equal(distance(origin, origin, { model: 'cartesian', radiusM: undefined }), 0);
 });
+
+test('ignores undefined ellipsoid settings on other models', () => {
+  assert.equal(distance(a, b, { ...sphere, ellipsoid: undefined }), distance(a, b, sphere));
+  const origin = { x: 0, y: 0 };
+  assert.equal(distance(origin, origin, { model: 'cartesian', ellipsoid: undefined }), 0);
+});
