@@ -13,6 +13,8 @@
   "files": [
     "index.js",
     "geodesic.js",
+    "points.js",
+    "validation.js",
     "LICENSE-GeographicLib",
     "index.d.ts"
   ],
