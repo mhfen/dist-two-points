@@ -47,11 +47,12 @@ function loadExample(name) {
 }
 
 function format(value) {
-  const options = (value > 0 && value < 0.0001) || value >= 1e9
-    ? { notation: 'scientific', maximumSignificantDigits: 5 }
-    : value > 0 && value < 0.01
-    ? { maximumSignificantDigits: 5 }
-    : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  let options = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  if ((value > 0 && value < 0.0001) || value >= 1e9) {
+    options = { notation: 'scientific', maximumSignificantDigits: 5 };
+  } else if (value > 0 && value < 10) {
+    options = { minimumSignificantDigits: value >= 1 ? 3 : 1, maximumSignificantDigits: 5 };
+  }
   return value.toLocaleString('en-US', options) + ' ' + unit.value;
 }
 

@@ -12,3 +12,7 @@ Open [the calculator](http://127.0.0.1:8000/examples/). It imports the local lib
 - Cartesian uses coordinates in meters. From (0, 0) to (3, 4), the distance is 5 m.
 
 Edit either point or change the output units to update the results and JavaScript. Select **Reset example** to restore the sample values.
+
+## Check short distances
+
+In **Geographic**, keep kilometers selected and leave Point A unchanged. Set Point B to latitude 40.7129345 and longitude −74.006. The surface result should read **0.014936 km**. Switch to meters and check for **14.94 m**. Changing units only affects the displayed precision and scale.
