@@ -27,6 +27,29 @@ test('converts WGS84 grids across hemispheres, latitude limits and the antimerid
   }
 });
 
+test('clamps outward rounding at the UTM limits for millimeter and meter grids', () => {
+  // PROJ zone 31 projections of 84°N 3°E and 80°S 6°E, rounded at the source.
+  for (const [hemisphere, easting, northing, lat, lon] of [
+    ['N', 500000, 9328093.831, 84, 3],
+    ['N', 500000, 9328094, 84, 3],
+    ['S', 558132.215, 1116915.044, -80, 5.999999993296469],
+    ['S', 558132, 1116915, -80, 5.9999890348450045],
+  ]) {
+    const point = utm({ zone: 31, hemisphere, easting, northing });
+    assert.equal(point.lat, lat);
+    assert.ok(Math.abs(point.lon - lon) < 1e-10);
+  }
+});
+
+test('preserves in-range latitudes and rejects points beyond the rounding allowance', () => {
+  const north = { zone: 31, hemisphere: 'N', easting: 500000 };
+  const south = { zone: 31, hemisphere: 'S', easting: 500000 };
+  assert.ok(utm({ ...north, northing: 9328093 }).lat < 84);
+  assert.ok(utm({ ...south, northing: 1118415 }).lat > -80);
+  assert.throws(() => utm({ ...north, northing: 9328095 }), RangeError);
+  assert.throws(() => utm({ ...south, northing: 1118413 }), RangeError);
+});
+
 test('measures across the Greenwich zone boundary', () => {
   assert.ok(Math.abs(distance(utm(west), utm(east)) - 1403.9535490905819) < 0.001);
 });

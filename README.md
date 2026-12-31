@@ -101,7 +101,9 @@ distance(west, east); // ~1403.95 m
 `utm` returns `{ lat, lon }` in degrees. Supply an integer zone from 1 to 60,
 hemisphere `N` or `S`, easting from 100000 to 900000 m and northing from 0 to
 10000000 m. Only WGS84 is supported. You may specify `datum: 'WGS84'`.
-The latitude must fall between 80°S and 84°N. Adjacent zone projections are
+To accommodate rounded grid coordinates, `utm` clamps latitudes up to 0.00001°
+(about 1.1 m) beyond 80°S or 84°N to the nearest limit. It rejects points
+farther outside that range. Adjacent zone projections are
 allowed, so verify the zone against the source. For planar distances within
 one grid, use Cartesian mode with easting as x and northing as y.
 

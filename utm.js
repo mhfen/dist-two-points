@@ -63,8 +63,11 @@ export function utm(point) {
   if (northing < 0 || northing > 10000000) throw new RangeError('utm.northing must be between 0 and 10000000');
 
   const result = inverseUtm({ zone, hemisphere, easting, northing });
-  // Allow roundoff at the two latitude limits.
-  if (result.lat < -80 - 1e-12 || result.lat > 84 + 1e-12) throw new RangeError('Outside UTM latitude range');
+  // Grid coordinates rounded to whole meters can project just beyond a latitude limit.
+  const toleranceDeg = 1e-5;
+  if (result.lat < -80 - toleranceDeg || result.lat > 84 + toleranceDeg) {
+    throw new RangeError('Outside UTM latitude range');
+  }
   result.lat = Math.max(-80, Math.min(84, result.lat));
   return result;
 }
