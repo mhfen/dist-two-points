@@ -99,3 +99,26 @@ test('uses own coordinates before inherited aliases and supports getter-only poi
     assert.equal(distance(mixed, a), 0);
   }
 });
+
+test('validates plain points alongside other formats with or without options', () => {
+  const hidden = Object.defineProperty({ ...a }, 'extra', { value: undefined });
+  const symbol = { ...a, [Symbol('extra')]: 1 };
+  for (const options of [undefined, { model: 'ellipsoid' }]) {
+    assert.equal(distance(a, feature, options), distance(a, b));
+    for (const point of [hidden, symbol, { ...a, longitude: -73 }, { ...a, lng: -73 }]) {
+      assert.throws(() => distance(feature, point, options), TypeError);
+    }
+    assert.throws(() => distance(feature, { ...a, heightM: NaN }, options), /b\.heightM/);
+  }
+});
+
+test('reads inherited heights once and ignores inherited format markers on own points', () => {
+  let reads = 0;
+  const point = Object.assign(Object.create({
+    get heightM() { return ++reads; },
+    get lng() { throw new Error('unexpected lng'); },
+    get type() { throw new Error('unexpected type'); },
+  }), a);
+  assert.equal(distance(point, { ...a, heightM: 10 }, { model: 'chord' }), 9);
+  assert.equal(reads, 1);
+});

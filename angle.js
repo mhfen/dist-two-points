@@ -21,7 +21,9 @@ export function parseAngle(text, axis) {
 
   const match = decimal.exec(value) || ddm.exec(value) || dms.exec(value) || spaced.exec(value) || spacedDms.exec(value);
   if (!match) throw new TypeError('Invalid angle format');
-  const [degrees, minutes = 0, seconds = 0] = match.slice(1).map(Number);
+  const degrees = Number(match[1]);
+  const minutes = Number(match[2] ?? 0);
+  const seconds = Number(match[3] ?? 0);
   if (minutes >= 60 || seconds >= 60) throw new RangeError('Minutes and seconds must be below 60');
   const limit = axis === 'lat' ? 90 : 180;
   if (degrees > limit || (degrees === limit && (minutes || seconds))) {

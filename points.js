@@ -27,27 +27,30 @@ function geoJSONPoint(point, name) {
   return result;
 }
 
+const shortFields = ['lat', 'lon', 'lng', 'heightM'];
+
 export function geographicPoint(point, name) {
   assertObject(point, name);
-  const own = (key) => Object.hasOwn(point, key);
-  const has = ['lat', 'lon', 'lng', 'latitude', 'longitude', 'type'].some(own)
-    ? own : (key) => key in point;
-  if (has('type')) return geoJSONPoint(point, name);
+  // Own coordinate fields take precedence over inherited format markers.
+  const ownLon = Object.hasOwn(point, 'lon');
+  const ownLng = Object.hasOwn(point, 'lng');
+  const longForm = Object.hasOwn(point, 'latitude') || Object.hasOwn(point, 'longitude');
+  const inherited = !ownLon && !ownLng && !longForm && !Object.hasOwn(point, 'lat');
+  if (Object.hasOwn(point, 'type') || (inherited && 'type' in point)) return geoJSONPoint(point, name);
   let result;
-  if (own('cellSizeM')) {
+  if (Object.hasOwn(point, 'cellSizeM')) {
     assertFields(point, name, ['lat', 'lon', 'cellSizeM', 'heightM', 'lng']);
-    if (own('lng') && point.lng !== undefined) throw new TypeError('Unexpected ' + name + '.lng');
+    if (ownLng && point.lng !== undefined) throw new TypeError('Unexpected ' + name + '.lng');
     const size = finiteNumber(point.cellSizeM, name + '.cellSizeM');
     if (![1, 10, 100, 1000, 10000, 100000].includes(size)) throw new RangeError('Invalid ' + name + '.cellSizeM');
     result = coordinates(point.lat, point.lon, name + '.lat', name + '.lon');
-  } else if (has('latitude') || has('longitude')) {
+  } else if (longForm || (inherited && ('latitude' in point || 'longitude' in point))) {
     assertFields(point, name, ['latitude', 'longitude', 'heightM']);
     result = coordinates(point.latitude, point.longitude, `${name}.latitude`, `${name}.longitude`);
   } else {
-    assertFields(point, name, ['lat', 'lon', 'lng', 'heightM']);
-    const ownLongitude = own('lon') || own('lng');
-    const lon = !ownLongitude || own('lon') ? point.lon : undefined;
-    const lng = !ownLongitude || own('lng') ? point.lng : undefined;
+    assertFields(point, name, shortFields);
+    const lon = ownLon || !ownLng ? point.lon : undefined;
+    const lng = ownLng || !ownLon ? point.lng : undefined;
     if (lon !== undefined && lng !== undefined) throw new TypeError(`Conflicting ${name}.lon and ${name}.lng`);
     const key = lng === undefined ? 'lon' : 'lng';
     result = coordinates(point.lat, lng === undefined ? lon : lng, `${name}.lat`, `${name}.${key}`);
