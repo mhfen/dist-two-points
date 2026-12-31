@@ -41,8 +41,11 @@ function utmCell(zone, band, column, row, dx, dy, size) {
   const centerEasting = left + size / 2;
   for (let offset = 0; offset < northingLimit; offset += rowCycle) {
     const bottom = (preferred + offset + northingLimit) % northingLimit;
-    const center = project(centerEasting, bottom + size / 2);
-    if (center.lat > south && center.lat < north && center.lon > west && center.lon < east) return center;
+    let center;
+    if (offset === 0) {
+      center = project(centerEasting, bottom + size / 2);
+      if (center.lat > south && center.lat < north && center.lon > west && center.lon < east) return center;
+    }
 
     // A cell can straddle the band or zone even when its center lies outside.
     const corners = [left - padding, left + size + padding].flatMap((e) => [
@@ -52,7 +55,7 @@ function utmCell(zone, band, column, row, dx, dy, size) {
     if (corners.every((p) => p.lat <= south) || corners.every((p) => p.lat >= north)) continue;
     const lons = corners.map((p) => p.lon + 360 * Math.round((west - p.lon) / 360));
     if (Math.max(...lons) <= west || Math.min(...lons) >= east) continue;
-    return center;
+    return center ?? project(centerEasting, bottom + size / 2);
   }
   throw new RangeError('MGRS cell outside grid zone');
 }
