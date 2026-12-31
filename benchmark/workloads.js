@@ -42,25 +42,27 @@ const chord = { model: 'chord' };
 const cartesian = { model: 'cartesian' };
 const sum = ({ lat, lon }) => lat + lon;
 
+const available = (fn, run) => typeof fn === 'function' ? run : undefined;
+
 export function workloads(api, inverseDistance) {
   const { default: legacy, distance, latLon, parseAngle, utm, bng, mgrs } = api;
   return {
-    global: (i) => distance(a[i], b[i]),
-    local: (i) => distance(a[i], nearby[i]),
-    antipodal: (i) => distance(a[i], opposite[i]),
-    solver: (i) => inverseDistance(a[i], b[i]),
-    identical: (i) => distance(a[i], a[i]),
-    geojson: (i) => distance(geoA[i], geoB[i]),
-    sphere: (i) => distance(a[i], b[i], sphere),
-    chord: (i) => distance(a[i], b[i], chord),
-    height: (i) => distance(highA[i], highB[i], chord),
-    cartesian: (i) => distance(xyA[i], xyB[i], cartesian),
-    legacy: (i) => legacy(a[i].lat, a[i].lon, b[i].lat, b[i].lon),
-    latLon: (i) => sum(latLon(pairs[i])),
-    parseAngle: (i) => parseAngle(angles[i], 'lat'),
-    utm: (i) => sum(utm(grids[i])),
-    bng: (i) => sum(bng(british[i])),
-    mgrs: (i) => sum(mgrs(interior[i])),
-    boundaries: (i) => sum(mgrs(edges[i % edges.length])),
+    global: available(distance, (i) => distance(a[i], b[i])),
+    local: available(distance, (i) => distance(a[i], nearby[i])),
+    antipodal: available(distance, (i) => distance(a[i], opposite[i])),
+    solver: available(inverseDistance, (i) => inverseDistance(a[i], b[i])),
+    identical: available(distance, (i) => distance(a[i], a[i])),
+    geojson: available(distance, (i) => distance(geoA[i], geoB[i])),
+    sphere: available(distance, (i) => distance(a[i], b[i], sphere)),
+    chord: available(distance, (i) => distance(a[i], b[i], chord)),
+    height: available(distance, (i) => distance(highA[i], highB[i], chord)),
+    cartesian: available(distance, (i) => distance(xyA[i], xyB[i], cartesian)),
+    legacy: available(legacy, (i) => legacy(a[i].lat, a[i].lon, b[i].lat, b[i].lon)),
+    latLon: available(latLon, (i) => sum(latLon(pairs[i]))),
+    parseAngle: available(parseAngle, (i) => parseAngle(angles[i], 'lat')),
+    utm: available(utm, (i) => sum(utm(grids[i]))),
+    bng: available(bng, (i) => sum(bng(british[i]))),
+    mgrs: available(mgrs, (i) => sum(mgrs(interior[i]))),
+    boundaries: available(mgrs, (i) => sum(mgrs(edges[i % edges.length]))),
   };
 }

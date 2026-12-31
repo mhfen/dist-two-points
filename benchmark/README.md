@@ -11,6 +11,8 @@ npm run benchmark -- mgrs boundaries
 
 The first column of times belongs to the baseline when supplied. Each time is the median in nanoseconds per call. A speedup of 2x means the current code takes half as long. A ratio below 1 indicates a slowdown.
 
+When a checkout lacks a required function, its time and the speedup read `n/a`. The other checkout still runs. For example, version 2.0.0 only supports `legacy`. The runner loads the internal solver directly only for the `solver` workload. A missing solver file is optional. Broken imports or execution errors still fail the run.
+
 ## Workloads
 
 - `global` samples random geographic pairs. `local` offsets each axis by up to 0.01°. `antipodal` offsets the opposite point by up to 0.005° per axis.
