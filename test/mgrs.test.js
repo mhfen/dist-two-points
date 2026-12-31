@@ -45,3 +45,31 @@ test('rejects malformed references, invalid zone and band combinations and out-o
     assert.throws(() => mgrs(value), RangeError, value);
   }
 });
+
+test('accepts optional MGRS heights under the geographic height rules', () => {
+  const cell = mgrs('15SWC8081751205');
+  const chord = { model: 'chord' };
+  const high = { ...cell, heightM: 20 };
+  assert.equal(distance(high, { ...cell, heightM: -10 }, chord), 30);
+  assert.equal(distance(high, cell), 0);
+  assert.equal(distance(cell, { ...cell, heightM: undefined }, chord), 0);
+  assert.throws(() => distance(high, cell, chord), TypeError);
+  assert.throws(() => distance(high, { ...cell, heightM: undefined }, chord), TypeError);
+  assert.throws(() => distance(high, { ...cell, heightM: '10' }, chord), TypeError);
+  assert.throws(() => distance(high, { ...cell, heightM: NaN }, chord), RangeError);
+});
+
+test('allows one meter of rounding at zone, band and polar boundaries without moving centers', () => {
+  // PROJ inverse at the unadjusted centers in EPSG:32632, 32631 and 32661.
+  const fixtures = [
+    ['32TQT2807009533', 47.000005535925595, 12.00001260896218],
+    ['31XEP0000028094', 84.00000599657352, 3.000042844575905],
+    ['ZAA0000033271', 83.999992846374, 0.000042967849366775],
+  ];
+  for (const [reference, lat, lon] of fixtures) {
+    assert.ok(distance(mgrs(reference), { lat, lon }) <= 0.001, reference);
+  }
+  for (const outside of ['32TQT2807109533', '31XEP0000028095', 'ZAA0000033270']) {
+    assert.throws(() => mgrs(outside), RangeError, outside);
+  }
+});

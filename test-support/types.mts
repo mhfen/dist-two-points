@@ -1,4 +1,4 @@
-import { distance, type CartesianOptions, type DistanceOptions, type GeographicPoint } from '../index.js';
+import { distance, mgrs, type MgrsPoint, type CartesianOptions, type DistanceOptions, type GeographicPoint } from '../index.js';
 
 const geographicDistance = (a: GeographicPoint, b: GeographicPoint, options: DistanceOptions) =>
   distance(a, b, options);
@@ -17,3 +17,8 @@ distance({ x: 0, y: 0 }, { x: 3, y: 4 }, cartesian);
 geographicDistance(a, b, cartesian);
 // @ts-expect-error Cartesian distance requires matching dimensions.
 distance({ x: 0, y: 0 }, { x: 3, y: 4, z: 12 }, cartesian);
+
+const cell: MgrsPoint = { ...mgrs('15SWC8081751205'), heightM: 10 };
+distance(cell, { ...cell, heightM: 20 }, chord);
+// @ts-expect-error MGRS points use lon only.
+const ambiguousCell: MgrsPoint = { ...cell, lng: 20 };

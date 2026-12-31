@@ -7,6 +7,8 @@ const columns = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'];
 const rows = 'ABCDEFGHJKLMNPQRSTUV';
 const polarColumns = { A: 'JKLPQRSTUXYZ', B: 'ABCFGHJKLPQR', Y: 'RSTUXYZ', Z: 'ABCFGHJ' };
 const tile = 100000;
+// Allow rounded grid coordinates one projected meter beyond the boundary.
+const padding = 1;
 
 function longitudeLimits(zone, band) {
   const west = 6 * zone - 186;
@@ -33,7 +35,10 @@ function utmCell(zone, band, column, row, dx, dy, size) {
 
   // Row letters repeat every 2000 km. A cell can cross a band or zone boundary.
   for (let bottom = first; bottom < 10000000; bottom += 20 * tile) {
-    const corners = [left, left + size].flatMap((e) => [project(e, bottom), project(e, bottom + size)]);
+    const corners = [left - padding, left + size + padding].flatMap((e) => [
+      project(e, bottom - padding),
+      project(e, bottom + size + padding),
+    ]);
     if (corners.every((p) => p.lat <= south) || corners.every((p) => p.lat >= north)) continue;
     const lons = corners.map((p) => p.lon + 360 * Math.round((west - p.lon) / 360));
     if (Math.max(...lons) <= west || Math.min(...lons) >= east) continue;
@@ -59,7 +64,9 @@ function polarCell(band, column, row, dx, dy, size) {
   const northM = (y - (north ? 7 : 12)) * tile + dy + size / 2;
   const latitude = (r) => geodeticLatitude(Math.log(polarScale / r));
   const nearest = Math.hypot(Math.abs(eastM) - size / 2, Math.abs(northM) - size / 2);
-  if (nearest && latitude(nearest) <= (north ? 84 : 80)) throw new RangeError('MGRS cell outside polar region');
+  if (nearest > padding && latitude(nearest - padding) <= (north ? 84 : 80)) {
+    throw new RangeError('MGRS cell outside polar region');
+  }
   return {
     lat: (north ? 1 : -1) * latitude(Math.hypot(eastM, northM)),
     lon: Math.atan2(eastM, north ? -northM : northM) * 180 / Math.PI,

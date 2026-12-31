@@ -29,18 +29,17 @@ function geoJSONPoint(point, name) {
 
 export function geographicPoint(point, name) {
   assertObject(point, name);
-  if (Object.hasOwn(point, 'cellSizeM')) {
-    assertFields(point, name, ['lat', 'lon', 'cellSizeM']);
-    const size = finiteNumber(point.cellSizeM, name + '.cellSizeM');
-    if (![1, 10, 100, 1000, 10000, 100000].includes(size)) throw new RangeError('Invalid ' + name + '.cellSizeM');
-    return coordinates(point.lat, point.lon, name + '.lat', name + '.lon');
-  }
   const own = (key) => Object.hasOwn(point, key);
   const has = ['lat', 'lon', 'lng', 'latitude', 'longitude', 'type'].some(own)
     ? own : (key) => key in point;
   if (has('type')) return geoJSONPoint(point, name);
   let result;
-  if (has('latitude') || has('longitude')) {
+  if (own('cellSizeM')) {
+    assertFields(point, name, ['lat', 'lon', 'cellSizeM', 'heightM']);
+    const size = finiteNumber(point.cellSizeM, name + '.cellSizeM');
+    if (![1, 10, 100, 1000, 10000, 100000].includes(size)) throw new RangeError('Invalid ' + name + '.cellSizeM');
+    result = coordinates(point.lat, point.lon, name + '.lat', name + '.lon');
+  } else if (has('latitude') || has('longitude')) {
     assertFields(point, name, ['latitude', 'longitude', 'heightM']);
     result = coordinates(point.latitude, point.longitude, `${name}.latitude`, `${name}.longitude`);
   } else {

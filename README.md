@@ -128,7 +128,10 @@ distance(mgrs('ZHG4701803545'), { lat: 85, lon: 80 });
 ```
 
 The result `{ lat, lon, cellSizeM }` represents the center of the projected
-cell. A cell can straddle a grid zone boundary. Its side length ranges from
+cell. Add `heightM` to both endpoints for a chord with height. To accept
+rounded references, boundary checks allow one extra projected meter at UTM
+zone and band edges and UPS polar limits. This allowance leaves the cell
+center unchanged. The cell side length ranges from
 100 km to 1 m and describes input precision, independently of numerical
 error. Two positions in the same cell give zero distance between their
 representative centers even when their actual positions differ.
