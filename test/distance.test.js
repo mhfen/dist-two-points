@@ -62,3 +62,9 @@ test('treats undefined optional model settings as omitted', () => {
   assert.throws(() => distance(a, b, { radius: undefined }), TypeError);
   assert.throws(() => distance({ ...a, radiusM: undefined }, b), TypeError);
 });
+
+test('allows forwarded undefined fields across Cartesian and surface options', () => {
+  assert.equal(distance(a, b, { inputUnit: undefined }), distance(a, b));
+  const origin = { x: 0, y: 0 };
+  assert.equal(distance(origin, origin, { model: 'cartesian', radiusM: undefined }), 0);
+});
