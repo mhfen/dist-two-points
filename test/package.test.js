@@ -11,7 +11,8 @@ test('packed module supports both legacy and unrounded calls', (t) => {
   execFileSync('tar', ['-xzf', archive], { cwd });
   execFileSync(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict';
-    import distTwoPoints, { distance } from 'dist-two-points';
+    import distTwoPoints, { distance, parseAngle } from 'dist-two-points';
+    assert.equal(parseAngle('73° 30′ W', 'lon'), -73.5);
     assert.equal(distTwoPoints(37.4219752, -122.084076, 37.3348136, -122.0091032), 11739.07);
     assert.equal(distance({ x: 0, y: 0 }, { x: 3, y: 4 }, { model: 'cartesian' }), 5);
     assert.ok(Math.abs(distance({ lat: 0, lon: 0 }, { lat: 0, lon: 1 }) - 111319.490793) < 1e-6);
