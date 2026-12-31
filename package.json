@@ -1,6 +1,6 @@
 {
   "name": "dist-two-points",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Calculate geographic and Cartesian distances in JavaScript with WGS84, custom ellipsoids and TypeScript types. Zero dependencies.",
   "type": "module",
   "exports": {
