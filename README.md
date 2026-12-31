@@ -10,13 +10,9 @@ Measure the shortest path along Earth’s surface or the straight line between t
 
 ## Install
 
-Install from `master` to use `distance` and the coordinate helpers.
-
 ```bash
-npm install github:mhfen/dist-two-points#master
+npm install dist-two-points
 ```
-
-The [npm 2.0.0 release](#legacy-default-export) exposes only the four-number default export.
 
 ## Quick start
 
@@ -190,7 +186,7 @@ UTM uses [Karney’s sixth-order Krüger series](https://arxiv.org/abs/1002.1417
 
 ### Legacy default export
 
-Install the published version with `npm install dist-two-points@2.0.0`. The default export takes latitude and longitude in degrees for each point. It returns the great-circle distance on the original sphere in meters, rounded to two decimal places.
+The default export takes latitude and longitude in degrees for each point. It returns the great-circle distance on the original sphere in meters, rounded to two decimal places.
 
 ```javascript
 import distTwoPoints from 'dist-two-points';
