@@ -52,6 +52,8 @@ test('accepts optional MGRS heights under the geographic height rules', () => {
   const high = { ...cell, heightM: 20 };
   assert.equal(distance(high, { ...cell, heightM: -10 }, chord), 30);
   assert.equal(distance(high, cell), 0);
+  assert.equal(distance(high, { ...cell, lng: undefined }), 0);
+  assert.throws(() => distance(high, { ...cell, lng: cell.lon }), TypeError);
   assert.equal(distance(cell, { ...cell, heightM: undefined }, chord), 0);
   assert.throws(() => distance(high, cell, chord), TypeError);
   assert.throws(() => distance(high, { ...cell, heightM: undefined }, chord), TypeError);
