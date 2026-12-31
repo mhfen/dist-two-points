@@ -11,7 +11,8 @@ test('packed module supports both legacy and unrounded calls', (t) => {
   execFileSync('tar', ['-xzf', archive], { cwd });
   execFileSync(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict';
-    import distTwoPoints, { distance, parseAngle, utm } from 'dist-two-points';
+    import distTwoPoints, { distance, mgrs, parseAngle, utm } from 'dist-two-points';
+    assert.equal(mgrs('15SWC8081751205').cellSizeM, 1);
     assert.deepEqual(utm({ zone: 31, hemisphere: 'N', easting: 500000, northing: 0 }), { lat: 0, lon: 3 });
     assert.equal(parseAngle('73° 30′ W', 'lon'), -73.5);
     assert.equal(distTwoPoints(37.4219752, -122.084076, 37.3348136, -122.0091032), 11739.07);

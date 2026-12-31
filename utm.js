@@ -17,7 +17,7 @@ const beta = [
   20648693 * n ** 6 / 638668800,
 ];
 
-function geodeticLatitude(psi) {
+export function geodeticLatitude(psi) {
   // Invert isometric latitude (equation 3). The correction contracts by at least 99% per step.
   let phi = Math.atan(Math.sinh(psi));
   for (let i = 0; i < 10; i++) {

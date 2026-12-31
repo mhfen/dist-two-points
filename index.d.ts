@@ -6,7 +6,11 @@ export type GeoJSONPoint = {
   coordinates: readonly number[];
   bbox?: readonly number[];
 };
+export type MgrsPoint = { lat: number; lon: number; cellSizeM: 1 | 10 | 100 | 1000 | 10000 | 100000 };
+export function mgrs(reference: string): MgrsPoint;
+
 export type GeographicPoint =
+  | MgrsPoint
   | (LatLon & { lng?: never })
   | { lat: number; lng: number; lon?: never; heightM?: number }
   | { latitude: number; longitude: number; heightM?: number }

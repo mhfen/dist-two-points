@@ -29,6 +29,12 @@ function geoJSONPoint(point, name) {
 
 export function geographicPoint(point, name) {
   assertObject(point, name);
+  if (Object.hasOwn(point, 'cellSizeM')) {
+    assertFields(point, name, ['lat', 'lon', 'cellSizeM']);
+    const size = finiteNumber(point.cellSizeM, name + '.cellSizeM');
+    if (![1, 10, 100, 1000, 10000, 100000].includes(size)) throw new RangeError('Invalid ' + name + '.cellSizeM');
+    return coordinates(point.lat, point.lon, name + '.lat', name + '.lon');
+  }
   const own = (key) => Object.hasOwn(point, key);
   const has = ['lat', 'lon', 'lng', 'latitude', 'longitude', 'type'].some(own)
     ? own : (key) => key in point;
