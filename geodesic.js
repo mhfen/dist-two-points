@@ -68,16 +68,18 @@ function lengths(p, q, sigma, e, dn1, dn2) {
 
 // Sixth-order A3, C3 for the longitude integral, in epsilon and third flattening n.
 function longitudeIntegral(p, q, sigma, e, n) {
+  const e2 = e * e;
+  const e4 = e2 * e2;
   const a3 = 1 + e * ((n - 1) / 2 + e * ((3 * n * n - n - 2) / 8 +
     e * ((-n * n - 3 * n - 1) / 16 + e * ((-2 * n - 3) / 64 - e * 3 / 128))));
   const b3 = correction(p, q, [
     e * ((1 - n) / 4 + e * ((1 - n * n) / 8 + e * ((3 + 3 * n - n * n) / 64 +
       e * ((5 + 2 * n) / 128 + e * 3 / 128)))),
-    e ** 2 * ((n * n - 3 * n + 2) / 32 + e * ((3 - 2 * n - 3 * n * n) / 64 +
+    e2 * ((n * n - 3 * n + 2) / 32 + e * ((3 - 2 * n - 3 * n * n) / 64 +
       e * ((3 + n) / 128 + e * 5 / 256))),
-    e ** 3 * ((5 * n * n - 9 * n + 5) / 192 + e * ((9 - 10 * n) / 384 + e * 7 / 512)),
-    e ** 4 * ((7 - 14 * n) / 512 + e * 7 / 512),
-    e ** 5 * 21 / 2560,
+    e2 * e * ((5 * n * n - 9 * n + 5) / 192 + e * ((9 - 10 * n) / 384 + e * 7 / 512)),
+    e4 * ((7 - 14 * n) / 512 + e * 7 / 512),
+    e4 * e * 21 / 2560,
   ]);
   return a3 * (sigma + b3);
 }
@@ -97,6 +99,15 @@ function solve(beta1, beta2, lambda, f) {
   let lo = -halfPi;
   let hi = halfPi;
   let angle = beta1.sin === 0 ? halfPi / 2 : 0;
+
+  // A first-order longitude estimate seeds the azimuth on the auxiliary sphere.
+  // Keep the conservative start within 0.15 radians of opposite meridians, where azimuth is sensitive.
+  if (lambda < Math.PI - 0.15 && beta1.sin !== 0) {
+    const omega = lambda + f * beta1.cos * beta2.cos * Math.sin(lambda);
+    const north = beta1.cos * beta2.sin - beta1.sin * beta2.cos * Math.cos(omega);
+    angle = Math.atan2(-north, beta2.cos * Math.sin(omega));
+  }
+
   for (let iteration = 0; iteration < 128; iteration++) {
     const sinAlpha0 = Math.cos(angle) * beta1.cos;
     const x1 = -Math.sin(angle) * beta1.cos;
