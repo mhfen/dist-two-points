@@ -7,6 +7,10 @@ const a = { lat: 0, lon: 0 };
 const b = { lat: 0, lon: 1 };
 geographicDistance(a, b, { model: 'sphere', radiusM: 6371000 });
 
+const chord: DistanceOptions = { model: 'chord' };
+geographicDistance(a, b, chord);
+geographicDistance(a, b, { model: 'chord', ellipsoid: 'GRS80' });
+
 const cartesian: CartesianOptions = { model: 'cartesian', inputUnit: 'ft' };
 distance({ x: 0, y: 0 }, { x: 3, y: 4 }, cartesian);
 // @ts-expect-error Geographic points cannot use Cartesian options.

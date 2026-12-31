@@ -64,11 +64,35 @@ function resolveEllipsoid(value = 'WGS84') {
   return { semiMajorAxisM, flattening: Math.min(flattening, 0.01) };
 }
 
-function surfaceDistance(a, b, options) {
+function ecef({ lat, lon, heightM = 0 }, { semiMajorAxisM, flattening }) {
+  const latitude = toRad(lat);
+  const longitude = toRad(lon);
+  const sinLat = Math.sin(latitude);
+  const eccentricitySquared = flattening * (2 - flattening);
+  const normalRadius = semiMajorAxisM / Math.sqrt(1 - eccentricitySquared * sinLat ** 2);
+  const radial = Math.abs(lat) === 90 ? 0 : (normalRadius + heightM) * Math.cos(latitude);
+  return {
+    x: radial * Math.cos(longitude),
+    y: Math.abs(lon) === 180 ? 0 : radial * Math.sin(longitude),
+    z: (normalRadius * (1 - eccentricitySquared) + heightM) * sinLat,
+  };
+}
+
+function chordDistance(a, b, ellipsoid) {
+  if (('heightM' in a) !== ('heightM' in b)) throw new TypeError('Provide heightM for both a and b or neither');
+  // Preserve small vertical offsets before adding the ellipsoid radius.
+  if (a.lat === b.lat && (Math.abs(a.lat) === 90 || a.lon === b.lon || Math.abs(a.lon - b.lon) === 360)) {
+    return Math.abs((a.heightM ?? 0) - (b.heightM ?? 0));
+  }
+  return cartesianDistance(ecef(a, ellipsoid), ecef(b, ellipsoid));
+}
+
+function geographicDistance(a, b, options) {
   const { model = 'ellipsoid' } = options;
-  if (model === 'ellipsoid') {
+  if (model === 'ellipsoid' || model === 'chord') {
     assertFields(options, 'options', ['model', 'unit', 'ellipsoid']);
     const ellipsoid = resolveEllipsoid(options.ellipsoid);
+    if (model === 'chord') return chordDistance(a, b, ellipsoid);
     if (ellipsoid.flattening === 0) return sphereDistance(a, b, ellipsoid.semiMajorAxisM);
     return inverseDistance(a, b, ellipsoid);
   }
@@ -115,6 +139,6 @@ export function distance(a, b, options = {}) {
     const ratio = unitScale(inputUnit, 'options.inputUnit') / scale;
     return cartesianDistance(cartesianPoint(a, 'a'), cartesianPoint(b, 'b'), ratio);
   }
-  const meters = surfaceDistance(geographicPoint(a, 'a'), geographicPoint(b, 'b'), options);
+  const meters = geographicDistance(geographicPoint(a, 'a'), geographicPoint(b, 'b'), options);
   return finiteNumber(meters / scale, 'distance');
 }
