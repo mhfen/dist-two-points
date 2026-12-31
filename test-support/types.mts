@@ -1,0 +1,15 @@
+import { distance, type CartesianOptions, type DistanceOptions, type GeographicPoint } from '../index.js';
+
+const geographicDistance = (a: GeographicPoint, b: GeographicPoint, options: DistanceOptions) =>
+  distance(a, b, options);
+
+const a = { lat: 0, lon: 0 };
+const b = { lat: 0, lon: 1 };
+geographicDistance(a, b, { model: 'sphere', radiusM: 6371000 });
+
+const cartesian: CartesianOptions = { model: 'cartesian', inputUnit: 'ft' };
+distance({ x: 0, y: 0 }, { x: 3, y: 4 }, cartesian);
+// @ts-expect-error Geographic points cannot use Cartesian options.
+geographicDistance(a, b, cartesian);
+// @ts-expect-error Cartesian distance requires matching dimensions.
+distance({ x: 0, y: 0 }, { x: 3, y: 4, z: 12 }, cartesian);
