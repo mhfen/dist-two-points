@@ -60,3 +60,11 @@ export function distance(a: GeographicPoint, b: GeographicPoint, options?: Dista
 /** Euclidean distance in a shared frame. Both units default to meters. */
 export function distance(a: CartesianPoint2D, b: CartesianPoint2D, options: CartesianOptions): number;
 export function distance(a: CartesianPoint3D, b: CartesianPoint3D, options: CartesianOptions): number;
+
+export type BatchOptions = SurfaceOptions & { order: 'latLon' | 'lonLat' };
+/** One unrounded surface distance per packed pair of degree coordinates. */
+export function distancesFrom(
+  origin: GeographicPoint,
+  targets: Float64Array | Float32Array,
+  options: BatchOptions,
+): Float64Array;

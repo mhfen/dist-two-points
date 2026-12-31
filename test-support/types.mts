@@ -1,4 +1,4 @@
-import { bng, distance, mgrs, type MgrsPoint, type CartesianOptions, type DistanceOptions, type GeographicPoint } from '../index.js';
+import { bng, distance, distancesFrom, mgrs, type MgrsPoint, type CartesianOptions, type DistanceOptions, type GeographicPoint } from '../index.js';
 
 const geographicDistance = (a: GeographicPoint, b: GeographicPoint, options: DistanceOptions) =>
   distance(a, b, options);
@@ -26,3 +26,15 @@ const ambiguousCell: MgrsPoint = { ...cell, lng: 20 };
 distance(bng('TG 514 131'), bng({ easting: 651409.903, northing: 313177.270 }));
 // @ts-expect-error British National Grid coordinates use OSGB36.
 bng({ easting: 530000, northing: 180000, datum: 'WGS84' });
+
+const targets = new Float32Array([10, 20, 30, 40]);
+const distances: Float64Array = distancesFrom(cell, targets, { order: 'lonLat', model: 'sphere', radiusM: 1 });
+distancesFrom(a, new Float64Array(), { order: 'latLon', ellipsoid: 'GRS80' });
+// @ts-expect-error A packed list needs an explicit order.
+distancesFrom(a, targets, {});
+// @ts-expect-error Packed coordinates must be floating-point typed arrays.
+distancesFrom(a, [10, 20], { order: 'latLon' });
+// @ts-expect-error Chords are not a surface model.
+distancesFrom(a, targets, { order: 'latLon', model: 'chord' });
+// @ts-expect-error A sphere requires its radius.
+distancesFrom(a, targets, { order: 'latLon', model: 'sphere' });

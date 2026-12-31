@@ -61,6 +61,23 @@ latLon(new Float64Array([0, Math.PI / 2]), { unit: 'radians' }); // { lat: 0, lo
 
 For a two-element array, `Float32Array` or `Float64Array`, specify the order with `latLon` or `lonLat`. Both default to degrees. Passing a bare array to `distance` throws `TypeError`.
 
+### Distances from one origin
+
+`distancesFrom(origin, targets, options)` validates one geographic origin and one surface model for the entire batch. Pack decimal degrees into a `Float64Array` or `Float32Array`. Set `order` to `'latLon'` or `'lonLat'`.
+
+```javascript
+import { distancesFrom } from 'dist-two-points';
+
+const nyc = { lat: 40.7128, lon: -74.006 };
+const cities = new Float64Array([51.5074, -0.1278, 48.8566, 2.3522]);
+const km = distancesFrom(nyc, cities, { order: 'latLon', unit: 'km' });
+console.log(km[0].toFixed(2)); // 5585.23
+```
+
+Each call returns a new `Float64Array` with one distance per pair in input order. Use the same ellipsoid or sphere options and output units as `distance`. WGS84 and meters are the defaults. Invalid coordinates raise `RangeError` with the zero-based pair index and axis. For maximum input precision use `Float64Array`.
+
+Run `node benchmark/batch.js` to compare the batch and scalar APIs.
+
 ### Heights
 
 For a chord, supply both heights in meters above the selected ellipsoid or omit both for zero height. Use `heightM` or a third GeoJSON coordinate. Negative heights are valid. Surface calculations ignore height.
