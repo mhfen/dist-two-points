@@ -9,7 +9,7 @@ const optionalModelKeys = ['radiusM', 'inputUnit'];
 export function assertFields(value, name, allowed) {
   for (const key of Reflect.ownKeys(value)) {
     if (allowed.includes(key)) continue;
-    if (name === 'options' && optionalModelKeys.includes(key) && value[key] === undefined) continue;
+    if (allowed.includes('model') && optionalModelKeys.includes(key) && value[key] === undefined) continue;
     throw new TypeError(`Unexpected ${name}.${String(key)}`);
   }
 }
