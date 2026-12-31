@@ -119,7 +119,10 @@ function cartesianDistance(a, b, scale = 1) {
   return finiteNumber(result, 'distance');
 }
 
-export function distance(a, b, options = {}) {
+export function distance(a, b, options = undefined) {
+  if (options === undefined) {
+    return finiteNumber(inverseDistance(geographicPoint(a, 'a'), geographicPoint(b, 'b')), 'distance');
+  }
   assertObject(options, 'options');
   const { unit = 'm' } = options;
   const scale = unitScale(unit, 'options.unit');
