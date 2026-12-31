@@ -77,24 +77,33 @@ function chordDistance(a, b, ellipsoid) {
   return cartesianDistance(ecef(a, ellipsoid), ecef(b, ellipsoid));
 }
 
-function geographicDistance(a, b, options) {
-  const { model = 'ellipsoid' } = options;
-  if (model === 'ellipsoid' || model === 'chord') {
-    assertFields(options, 'options', ['model', 'unit', 'ellipsoid']);
-    const ellipsoid = resolveEllipsoid(options.ellipsoid);
-    if (model === 'chord') return chordDistance(a, b, ellipsoid);
-    if (ellipsoid.flattening === 0) return sphereDistance(a, b, ellipsoid.semiMajorAxisM);
-    return inverseDistance(a, b, ellipsoid);
+const ellipsoidFields = ['model', 'unit', 'ellipsoid'];
+const sphereFields = ['model', 'unit', 'radiusM'];
+
+function resolveSurface(options, model, batch = false) {
+  if (model === 'ellipsoid') {
+    assertFields(options, 'options', batch ? [...ellipsoidFields, 'order'] : ellipsoidFields);
+    return resolveEllipsoid(options.ellipsoid);
   }
   if (model !== 'sphere') throw new TypeError('Invalid options.model');
-  assertFields(options, 'options', ['model', 'unit', 'radiusM']);
+  assertFields(options, 'options', batch ? [...sphereFields, 'order'] : sphereFields);
   const radius = finiteNumber(options.radiusM, 'options.radiusM');
   if (radius <= 0) throw new RangeError('options.radiusM must be positive');
-
-  return sphereDistance(a, b, radius);
+  return { semiMajorAxisM: radius, flattening: 0 };
 }
 
-function sphereDistance(a, b, radius) {
+function geographicDistance(a, b, options) {
+  const { model = 'ellipsoid' } = options;
+  if (model === 'chord') {
+    assertFields(options, 'options', ellipsoidFields);
+    return chordDistance(a, b, resolveEllipsoid(options.ellipsoid));
+  }
+  return surfaceDistance(a, b, resolveSurface(options, model));
+}
+
+function surfaceDistance(a, b, ellipsoid) {
+  if (ellipsoid.flattening !== 0) return inverseDistance(a, b, ellipsoid);
+  const radius = ellipsoid.semiMajorAxisM;
   // Longitude is immaterial at a pole. Both ends of the longitude range coincide.
   if (Math.abs(a.lat) === 90 || Math.abs(b.lat) === 90) return radius * toRad(Math.abs(a.lat - b.lat));
   const delta = Math.abs(a.lon - b.lon);
@@ -134,4 +143,33 @@ export function distance(a, b, options = undefined) {
   }
   const meters = geographicDistance(geographicPoint(a, 'a'), geographicPoint(b, 'b'), options);
   return finiteNumber(meters / scale, 'distance');
+}
+
+export function distancesFrom(origin, targets, options) {
+  assertObject(options, 'options');
+  const { order, model = 'ellipsoid', unit = 'm' } = options;
+  if (order !== 'latLon' && order !== 'lonLat') throw new TypeError('options.order must be latLon or lonLat');
+  const scale = unitScale(unit, 'options.unit');
+  const ellipsoid = resolveSurface(options, model, true);
+  const a = geographicPoint(origin, 'origin');
+  if (!(targets instanceof Float64Array || targets instanceof Float32Array)) {
+    throw new TypeError('targets must be a Float64Array or Float32Array');
+  }
+  // Detached and out-of-bounds views also report zero length.
+  Float64Array.prototype.values.call(targets);
+  if (targets.length % 2 !== 0) throw new TypeError('targets must contain complete coordinate pairs');
+
+  const latIndex = order === 'latLon' ? 0 : 1;
+  const result = new Float64Array(targets.length / 2);
+  const b = { lat: 0, lon: 0 };
+  for (let i = 0; i < result.length; i++) {
+    b.lat = targets[2 * i + latIndex];
+    b.lon = targets[2 * i + 1 - latIndex];
+    if (!(Math.abs(b.lat) <= 90)) throw new RangeError(`targets[${i}].lat must be between -90 and 90`);
+    if (!(Math.abs(b.lon) <= 180)) throw new RangeError(`targets[${i}].lon must be between -180 and 180`);
+    const value = surfaceDistance(a, b, ellipsoid) / scale;
+    if (!Number.isFinite(value)) throw new RangeError(`Distance to targets[${i}] must be finite`);
+    result[i] = value;
+  }
+  return result;
 }
