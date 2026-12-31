@@ -27,18 +27,21 @@ test('is accurate at small distances', () => {
   assert.equal(distTwoPoints(37.4219752, -122.084076, 37.4219753, -122.084076), 0.01);
 });
 
-// Exact spherical distance for an arc of `deg` degrees.
-const arc = (deg) => Number((60 * 1.1515 * 1609.344 * deg).toFixed(2));
+test('preserves the original equatorial scale and centimeter rounding', () => {
+  assert.equal(distTwoPoints(0, 0, 0, 1), 111189.58);
+  assert.equal(distTwoPoints(0, 0, 0, 4e-8), 0);
+  assert.equal(distTwoPoints(0, 0, 0, 5e-8), 0.01);
+});
 
 test('handles antipodal points', () => {
-  assert.equal(distTwoPoints(0, 0, 0, 180), arc(180));
-  assert.equal(distTwoPoints(45, 30, -45, -150), arc(180));
+  assert.equal(distTwoPoints(0, 0, 0, 180), 20014123.85);
+  assert.equal(distTwoPoints(45, 30, -45, -150), 20014123.85);
 });
 
 test('is accurate near antipodal points', () => {
-  assert.equal(distTwoPoints(0, 0, 0, 179.999999), arc(179.999999));
+  assert.equal(distTwoPoints(0, 0, 0, 179.999999), 20014123.74);
   // Shortest path runs over the north pole: (90 - 10) + (90 + 9.999999)
-  assert.equal(distTwoPoints(10, 0, -9.999999, 180), arc(179.999999));
+  assert.equal(distTwoPoints(10, 0, -9.999999, 180), 20014123.74);
 });
 
 test('crosses the antimeridian the short way', () => {
