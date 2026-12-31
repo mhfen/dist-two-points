@@ -1,13 +1,17 @@
 const degrees = 180 / Math.PI;
 
 export function geodeticLatitude(psi, eccentricity) {
-  // Invert isometric latitude (equation 3). The correction contracts by at least 99% per step.
-  let phi = Math.atan(Math.sinh(psi));
+  // Newton iteration in tan(latitude) for psi = asinh(tan(phi)) - e atanh(e sin(phi)).
+  if (Math.abs(psi) === Infinity) return Math.sign(psi) * 90;
+  const ratio = 1 - eccentricity * eccentricity;
+  let t = Math.sinh(psi) / ratio;
   for (let i = 0; i < 10; i++) {
-    const correction = eccentricity * Math.atanh(eccentricity * Math.sin(phi));
-    const next = Math.atan(Math.sinh(psi + correction));
-    if (Math.abs(next - phi) <= 2 * Number.EPSILON) return next * degrees;
-    phi = next;
+    const radius = Math.sqrt(1 + t * t);
+    const residual = (Math.asinh(t) - psi) - eccentricity * Math.atanh(eccentricity * t / radius);
+    const step = residual * (1 + ratio * t * t) / (ratio * radius);
+    t -= step;
+    // Scale the angular tolerance by dt/dphi, especially near the poles.
+    if (Math.abs(step) <= 4 * Number.EPSILON * (1 + t * t)) return Math.atan(t) * degrees;
   }
   throw new Error('Inverse projection latitude did not converge');
 }
@@ -30,13 +34,28 @@ export function createInverseProjection({ semiMajorAxisM, flattening }, scaleFac
   return function inverseProjection(eastOfMeridian, northOfEquator, centralMeridian) {
     const xi = northOfEquator / scale;
     const eta = eastOfMeridian / scale;
-    let x = xi;
-    let y = eta;
-    for (let i = 0; i < beta.length; i++) {
-      const k = 2 * (i + 1);
-      x -= beta[i] * Math.sin(k * xi) * Math.cosh(k * eta);
-      y -= beta[i] * Math.cos(k * xi) * Math.sinh(k * eta);
+    // Complex Clenshaw recurrence for the six sine terms in equation 16.
+    // Each step multiplies by 2 cos(2 (xi + i eta)), computed once here.
+    const sin = Math.sin(2 * xi);
+    const cos = Math.cos(2 * xi);
+    const sinh = Math.sinh(2 * eta);
+    const cosh = Math.cosh(2 * eta);
+    const factorReal = 2 * cos * cosh;
+    const factorImag = -2 * sin * sinh;
+    let real = 0;
+    let imag = 0;
+    let prevReal = 0;
+    let prevImag = 0;
+    for (let j = beta.length - 1; j >= 0; j--) {
+      const nextReal = beta[j] + factorReal * real - factorImag * imag - prevReal;
+      const nextImag = factorReal * imag + factorImag * real - prevImag;
+      prevReal = real;
+      prevImag = imag;
+      real = nextReal;
+      imag = nextImag;
     }
+    const x = xi - (sin * cosh * real - cos * sinh * imag);
+    const y = eta - (cos * sinh * real + sin * cosh * imag);
     const cosX = Math.cos(x);
     const sinhY = Math.sinh(y);
     const psi = Math.asinh(Math.sin(x) / Math.hypot(cosX, sinhY));
