@@ -16,6 +16,7 @@
     "geodesic.js",
     "points.js",
     "utm.js",
+    "mgrs.js",
     "validation.js",
     "LICENSE-GeographicLib",
     "index.d.ts"

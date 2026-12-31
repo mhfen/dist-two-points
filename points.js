@@ -34,7 +34,13 @@ export function geographicPoint(point, name) {
     ? own : (key) => key in point;
   if (has('type')) return geoJSONPoint(point, name);
   let result;
-  if (has('latitude') || has('longitude')) {
+  if (own('cellSizeM')) {
+    assertFields(point, name, ['lat', 'lon', 'cellSizeM', 'heightM', 'lng']);
+    if (own('lng') && point.lng !== undefined) throw new TypeError('Unexpected ' + name + '.lng');
+    const size = finiteNumber(point.cellSizeM, name + '.cellSizeM');
+    if (![1, 10, 100, 1000, 10000, 100000].includes(size)) throw new RangeError('Invalid ' + name + '.cellSizeM');
+    result = coordinates(point.lat, point.lon, name + '.lat', name + '.lon');
+  } else if (has('latitude') || has('longitude')) {
     assertFields(point, name, ['latitude', 'longitude', 'heightM']);
     result = coordinates(point.latitude, point.longitude, `${name}.latitude`, `${name}.longitude`);
   } else {

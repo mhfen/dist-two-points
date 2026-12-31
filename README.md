@@ -111,6 +111,31 @@ The inverse projection uses [Karney’s sixth-order Krüger series](https://arxi
 Tests check position error against PROJ fixtures within 1 mm, independently
 of the geodesic solver. Source coordinate rounding can add further error.
 
+### WGS84 MGRS references
+
+Use `mgrs` for [Military Grid Reference System](https://earth-info.nga.mil/?action=coordsys&dir=coordsys)
+references, including polar UPS grids. Supply the grid zone, the two square
+letters and zero to five digits each for easting and northing. Keep leading
+zeros. Letters are case-insensitive.
+
+```js
+import { distance, mgrs } from 'dist-two-points';
+
+const cell = mgrs('15S WC 80817 51205');
+cell.cellSizeM; // 1
+distance(cell, mgrs('15swc8081751205')); // 0
+distance(mgrs('ZHG4701803545'), { lat: 85, lon: 80 });
+```
+
+The result `{ lat, lon, cellSizeM }` represents the center of the projected
+cell. Add `heightM` to both endpoints for a chord with height. To accept
+rounded references, boundary checks allow one extra projected meter at UTM
+zone and band edges and UPS polar limits. This allowance leaves the cell
+center unchanged. The cell side length ranges from
+100 km to 1 m and describes input precision, independently of numerical
+error. Two positions in the same cell give zero distance between their
+representative centers even when their actual positions differ.
+
 ### Angle text
 
 Use `parseAngle(text, axis)` to convert one angle to decimal degrees.
