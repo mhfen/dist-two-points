@@ -3,7 +3,7 @@
 [![test](https://github.com/mhfen/dist-two-points/actions/workflows/test.yml/badge.svg)](https://github.com/mhfen/dist-two-points/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A JavaScript utility for finding the distance between two points given latitude and longitude.
+A JavaScript utility for finding the distance between two points in geographic or Cartesian coordinates.
 
 ## Install
 
@@ -37,6 +37,23 @@ Choose an output `unit` of `m`, `km`, `ft`, `mi` or `nmi`.
 Invalid shapes, numeric strings, unknown fields and conflicting options throw
 `TypeError`. Nonfinite and out-of-range numbers throw `RangeError`.
 For example, `distance(a, { lat: 91, lon: 0 })` reports an invalid `b.lat`.
+
+### Cartesian distance
+
+Use the same axes, origin and scale for both points. Projected coordinates give
+grid distance. Earth-centered, Earth-fixed (ECEF) coordinates give straight-line
+chord distance. The utility performs no implicit reprojection.
+
+```javascript
+distance({ x: 0, y: 0 }, { x: 3, y: 4 }, { model: 'cartesian' }); // 5 m
+distance({ x: 0, y: 0, z: 0 }, { x: 3, y: 4, z: 12 }, {
+  model: 'cartesian', inputUnit: 'ft', unit: 'm',
+}); // 3.9624 m
+```
+
+Both `inputUnit` and `unit` default to meters and accept the same five linear units.
+Supplying `z` on only one point throws `TypeError`. A result that overflows or
+underflows to zero throws `RangeError`.
 
 ### Legacy spherical distance
 
