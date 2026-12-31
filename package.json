@@ -13,6 +13,9 @@
   "files": [
     "index.js",
     "angle.js",
+    "bng.js",
+    "ecef.js",
+    "transverse-mercator.js",
     "geodesic.js",
     "points.js",
     "utm.js",

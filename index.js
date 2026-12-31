@@ -1,3 +1,4 @@
+import { ecef } from './ecef.js';
 import { inverseDistance, WGS84 } from './geodesic.js';
 import { cartesianPoint, geographicPoint } from './points.js';
 import { assertFields, assertObject, finiteNumber } from './validation.js';
@@ -6,6 +7,7 @@ export { mgrs } from './mgrs.js';
 export { utm } from './utm.js';
 export { parseAngle } from './angle.js';
 export { latLon, lonLat } from './points.js';
+export { bng } from './bng.js';
 
 // Spherical Earth radius implied by the original 1.1515 statute miles per nautical mile.
 const EARTH_RADIUS_M = (60 * 1.1515 * 1609.344 * 180) / Math.PI;
@@ -64,20 +66,6 @@ function resolveEllipsoid(value = 'WGS84') {
     throw new RangeError(name + '.flattening must be between 0 and 0.01');
   }
   return { semiMajorAxisM, flattening: Math.min(flattening, 0.01) };
-}
-
-function ecef({ lat, lon, heightM = 0 }, { semiMajorAxisM, flattening }) {
-  const latitude = toRad(lat);
-  const longitude = toRad(lon);
-  const sinLat = Math.sin(latitude);
-  const eccentricitySquared = flattening * (2 - flattening);
-  const normalRadius = semiMajorAxisM / Math.sqrt(1 - eccentricitySquared * sinLat ** 2);
-  const radial = Math.abs(lat) === 90 ? 0 : (normalRadius + heightM) * Math.cos(latitude);
-  return {
-    x: radial * Math.cos(longitude),
-    y: Math.abs(lon) === 180 ? 0 : radial * Math.sin(longitude),
-    z: (normalRadius * (1 - eccentricitySquared) + heightM) * sinLat,
-  };
 }
 
 function chordDistance(a, b, ellipsoid) {

@@ -23,6 +23,10 @@ export type GeographicPoint =
       bbox?: readonly number[];
     };
 
+export type BngPoint = { easting: number; northing: number; datum?: 'OSGB36' };
+/** Approximate WGS84 position via EPSG:1314. Text references use the cell center. */
+export function bng(reference: string | BngPoint): LatLon;
+
 export type UtmPoint = {
   zone: number;
   hemisphere: 'N' | 'S';
