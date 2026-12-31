@@ -106,6 +106,25 @@ place of `′` and `″`. Whitespace around symbols and the suffix is optional.
 Only the last field may have a fractional part. Minutes and seconds must be
 below 60. Commas, colons, coordinate pairs and trailing text are unsupported.
 
+### Straight-line distance with height
+
+Use `model: 'chord'` to measure the straight line between two geographic
+positions in Earth-centered, Earth-fixed (ECEF) space. The line may pass
+through Earth. This calculation excludes terrain, geoid corrections and
+line-of-sight obstruction.
+
+Supply both heights in meters above the selected ellipsoid or omit both
+for zero height. Negative values are valid. A GeoJSON Point’s third
+ordinate maps to `heightM`.
+
+```js
+const p = { lat: 0, lon: 0 };
+const q = { lat: 0, lon: 90 };
+distance(p, q); // ~10018754.17 m along the equator
+distance(p, q, { model: 'chord' }); // ~9020047.85 m through Earth
+distance({ ...p, heightM: -5 }, { ...p, heightM: 10 }, { model: 'chord' }); // 15 m
+```
+
 ### Cartesian distance
 
 Use the same axes, origin and scale for both points. Projected coordinates give
