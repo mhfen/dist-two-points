@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Distance calculator · dist-two-points</title>
+    <link rel="icon" href="data:,">
+    <style>
+      :root {
+        --accent: #ff4300;
+        --line: 1px solid #bcbcbc;
+        --mono: ui-monospace, Menlo, Consolas, monospace;
+        color: #101010;
+        background: white;
+        font: clamp(1rem, 1.4vw, 1.375rem)/1.4 system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { width: min(90%, 64rem); margin: 0 auto 1rem; }
+      header, header strong, .controls, .results div, dt {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      header, .controls, .results div { justify-content: space-between; }
+      header { padding: 0.5rem 0; border-bottom: 1px solid; font-size: 1.15rem; }
+      header strong { font-family: var(--mono); }
+      svg { color: var(--accent); }
+      a { color: inherit; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      h1 { font-size: clamp(1.75rem, 4.4vw, 3.2rem); letter-spacing: -0.02em; margin: 1.9rem 0 0.65rem; }
+      button, select { cursor: pointer; }
+      button { border: 0; background: none; color: inherit; padding: 0; font: inherit; }
+      :focus-visible { outline: 3px solid #2258a0; outline-offset: 3px; }
+      .modes { display: flex; gap: 1.5rem; border-bottom: var(--line); }
+      .modes button { padding: 0 0.5rem 0.7rem; border-bottom: 4px solid transparent; font-size: 1.25rem; }
+      .modes [aria-pressed="true"] { color: #c33400; font-weight: 700; border-color: var(--accent); }
+      .calculator { display: grid; grid-template-columns: 46% 54%; margin: 1.7rem 0 2rem; }
+      .controls { align-items: end; }
+      .controls label { flex: 1; }
+      .controls button { margin: 0 0 0.45rem 1.5rem; text-decoration: underline; }
+      .inputs { padding-right: 1.5rem; border-right: var(--line); }
+      fieldset { min-width: 0; margin: 0 0 1.2rem; padding: 0; border: none; }
+      legend, h2 { padding: 0; margin: 0 0 0.35rem; font-size: 1.25rem; font-weight: 700; }
+      .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+      input, select {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 0.35rem;
+        padding: 0.38rem 0.75rem;
+        font: 1.1rem/1.4 var(--mono);
+        border: 1px solid #858585;
+        color: inherit;
+        background: white;
+        border-radius: 0.35rem;
+      }
+      [aria-invalid="true"] { border-color: #a20f00; }
+      #error { color: #a20f00; margin: 0.7rem 0 0; }
+      #error:empty { margin: 0; }
+      .results { padding-left: 1.4rem; min-width: 0; }
+      .results svg { display: block; width: 100%; }
+      dl { margin: 0.6rem 0 0.9rem; border-block: var(--line); padding: 0.35rem 0; font-size: 1.25rem; }
+      .results div { flex-wrap: wrap; padding: 0.25rem 0; }
+      .results [hidden] { display: none; }
+      dt::before { content: ""; width: 3rem; border-top: 3px dashed; }
+      #surface dt::before { border-top: 3px solid var(--accent); }
+      dd { margin: 0 0 0 auto; font: 700 1.4rem var(--mono); overflow-wrap: anywhere; }
+      #explanation { margin: 0; color: #444; }
+      section { padding: 0.8rem 1.2rem; background: #f2f2f2; border-radius: 0.5rem; }
+      h2 { border-bottom: var(--line); padding-bottom: 0.45rem; }
+      pre { font: 1rem/1.4 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.6rem 0 0; }
+      @media (max-width: 56rem) {
+        .calculator { grid-template-columns: 100%; gap: 1rem; }
+        .inputs { border: none; padding: 0; }
+        .results { padding: 0; }
+        .results svg { max-height: 9rem; }
+        .controls button { margin-left: 0; min-height: 44px; margin-bottom: 0; }
+      }
+      @media (max-width: 34rem) {
+        header { font-size: 0.95rem; }
+        header strong { gap: 0.35rem; }
+        .pair, .modes { gap: 0.75rem; }
+        .modes button, dl, dd { font-size: 1rem; }
+        dt { gap: 0.5rem; }
+        dt::before { width: 1.5rem; }
+        section { padding: 0.8rem; }
+        pre { font-size: 0.9rem; }
+      }
+    </style>
+    <script type="module" src="./calculator.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>
+        <svg aria-hidden="true" viewBox="0 0 50 20" width="3em" height="1.2em">
+          <path d="M5 14 Q25 -7 45 14" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="5" cy="14" r="4" fill="currentColor"/>
+          <circle cx="45" cy="14" r="4" fill="currentColor"/>
+        </svg>
+        dist-two-points
+      </strong>
+      <a href="https://github.com/mhfen/dist-two-points">GitHub
+        <svg aria-hidden="true" width="0.75em" height="0.75em" viewBox="0 0 16 16" fill="none">
+          <path d="M2 14 14 2M3 2h11v11" stroke="#101010" stroke-width="1.75"/>
+        </svg>
+      </a>
+    </header>
+    <main>
+      <h1>Distance calculator</h1>
+      <noscript>Enable JavaScript to calculate distances.</noscript>
+      <div class="modes" role="group" aria-label="Coordinate system">
+        <button aria-pressed="true" id="geographic">Geographic</button>
+        <button aria-pressed="false" id="cartesian">Cartesian</button>
+      </div>
+      <div class="calculator">
+        <div class="inputs">
+          <fieldset>
+            <legend>Point A</legend>
+            <div class="pair">
+              <label><span></span><input type="number" step="any" required aria-describedby="error"></label>
+              <label><span></span><input type="number" step="any" required aria-describedby="error"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Point B</legend>
+            <div class="pair">
+              <label><span></span><input type="number" step="any" required aria-describedby="error"></label>
+              <label><span></span><input type="number" step="any" required aria-describedby="error"></label>
+            </div>
+          </fieldset>
+          <div class="controls">
+            <label>Units
+              <select id="unit">
+                <option value="km">Kilometers</option>
+                <option value="m">Meters</option>
+                <option value="mi">Miles</option>
+                <option value="ft">Feet</option>
+                <option value="nmi">Nautical miles</option>
+              </select>
+            </label>
+            <button id="reset">Reset example</button>
+          </div>
+          <p role="alert" id="error"></p>
+        </div>
+        <div class="results">
+          <svg aria-hidden="true" viewBox="0 0 460 135" fill="#101010">
+            <text x="17" y="90" font-size="22">A</text>
+            <text x="410" y="90" font-size="22">B</text>
+            <path id="arc" d="M46 85 Q220 -28 396 85" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M46 85 H396" stroke="#101010" stroke-width="2" stroke-dasharray="9 5"/>
+            <circle cx="46" cy="85" r="6" fill="currentColor"/>
+            <circle cx="396" cy="85" r="6" fill="currentColor"/>
+          </svg>
+          <dl aria-live="polite" aria-atomic="true">
+            <div id="surface"><dt>Surface</dt><dd></dd></div>
+            <div><dt>Straight line</dt><dd id="straight"></dd></div>
+          </dl>
+          <p id="explanation"></p>
+        </div>
+      </div>
+      <section>
+        <h2>JavaScript</h2>
+        <pre><code></code></pre>
+      </section>
+    </main>
+  </body>
+</html>
