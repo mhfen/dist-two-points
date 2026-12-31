@@ -94,4 +94,8 @@ test('uses own coordinates before inherited aliases and supports getter-only poi
     get lng() { return -73; }
   }
   assert.equal(distance(new Point(), new GetterPoint()), 0);
+  for (const prototype of [{ lon: -73 }, { lng: -73 }]) {
+    const mixed = Object.assign(Object.create(prototype), { lat: 40 });
+    assert.equal(distance(mixed, a), 0);
+  }
 });

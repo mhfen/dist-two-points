@@ -39,8 +39,9 @@ export function geographicPoint(point, name) {
     result = coordinates(point.latitude, point.longitude, `${name}.latitude`, `${name}.longitude`);
   } else {
     assertFields(point, name, ['lat', 'lon', 'lng', 'heightM']);
-    const lon = has('lon') ? point.lon : undefined;
-    const lng = has('lng') ? point.lng : undefined;
+    const ownLongitude = own('lon') || own('lng');
+    const lon = !ownLongitude || own('lon') ? point.lon : undefined;
+    const lng = !ownLongitude || own('lng') ? point.lng : undefined;
     if (lon !== undefined && lng !== undefined) throw new TypeError(`Conflicting ${name}.lon and ${name}.lng`);
     const key = lng === undefined ? 'lon' : 'lng';
     result = coordinates(point.lat, lng === undefined ? lon : lng, `${name}.lat`, `${name}.${key}`);
