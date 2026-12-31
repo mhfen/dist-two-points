@@ -54,3 +54,11 @@ test('rejects invalid, conflicting and unknown options', () => {
     assert.throws(() => distance(a, b, { ...sphere, radiusM }), RangeError);
   }
 });
+
+test('treats undefined optional model settings as omitted', () => {
+  assert.equal(distance(a, b, { radiusM: undefined }), distance(a, b));
+  assert.equal(distance(a, b, { model: 'ellipsoid', radiusM: undefined }), distance(a, b));
+  assert.throws(() => distance(a, b, { model: 'sphere', radiusM: undefined }), TypeError);
+  assert.throws(() => distance(a, b, { radius: undefined }), TypeError);
+  assert.throws(() => distance({ ...a, radiusM: undefined }, b), TypeError);
+});
