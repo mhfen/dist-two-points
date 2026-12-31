@@ -7,6 +7,8 @@ const columns = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'];
 const rows = 'ABCDEFGHJKLMNPQRSTUV';
 const polarColumns = { A: 'JKLPQRSTUXYZ', B: 'ABCFGHJKLPQR', Y: 'RSTUXYZ', Z: 'ABCFGHJ' };
 const tile = 100000;
+const rowCycle = rows.length * tile;
+const northingLimit = 10000000;
 // Allow rounded grid coordinates one projected meter beyond the boundary.
 const padding = 1;
 
@@ -31,10 +33,21 @@ function utmCell(zone, band, column, row, dx, dy, size) {
   const hemisphere = south < 0 ? 'S' : 'N';
   const project = (easting, northing) => inverseUtm({ zone, hemisphere, easting, northing });
   const left = (x + 1) * tile + dx;
-  const first = (y + (zone % 2 ? 0 : 15)) % 20 * tile + dy;
+  const first = (y + (zone % 2 ? 0 : 15)) % rows.length * tile + dy;
 
-  // Row letters repeat every 2000 km. A cell can cross a band or zone boundary.
-  for (let bottom = first; bottom < 10000000; bottom += 20 * tile) {
+  // Estimate the 2,000 km cycle nearest the band midpoint. Only projected coordinates decide validity.
+  const midpoint = (south + north) / 2 * 111000 + (hemisphere === 'S' ? northingLimit : 0);
+  const preferred = first + Math.round((midpoint - first - size / 2) / rowCycle) * rowCycle;
+  const centerEasting = left + size / 2;
+  for (let offset = 0; offset < northingLimit; offset += rowCycle) {
+    const bottom = (preferred + offset + northingLimit) % northingLimit;
+    let center;
+    if (offset === 0) {
+      center = project(centerEasting, bottom + size / 2);
+      if (center.lat > south && center.lat < north && center.lon > west && center.lon < east) return center;
+    }
+
+    // A cell can straddle the band or zone even when its center lies outside.
     const corners = [left - padding, left + size + padding].flatMap((e) => [
       project(e, bottom - padding),
       project(e, bottom + size + padding),
@@ -42,7 +55,7 @@ function utmCell(zone, band, column, row, dx, dy, size) {
     if (corners.every((p) => p.lat <= south) || corners.every((p) => p.lat >= north)) continue;
     const lons = corners.map((p) => p.lon + 360 * Math.round((west - p.lon) / 360));
     if (Math.max(...lons) <= west || Math.min(...lons) >= east) continue;
-    return project(left + size / 2, bottom + size / 2);
+    return center ?? project(centerEasting, bottom + size / 2);
   }
   throw new RangeError('MGRS cell outside grid zone');
 }

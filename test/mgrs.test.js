@@ -75,3 +75,21 @@ test('allows one meter of rounding at zone, band and polar boundaries without mo
     assert.throws(() => mgrs(outside), RangeError, outside);
   }
 });
+
+test('disambiguates repeated 100 km squares by band across both hemispheres', () => {
+  // PROJ inverse at the centers of square EA in EPSG:32631 and EPSG:32731.
+  for (const [band, lat, lon] of [
+    ['N', 0.45235158570836725, 3.4493466507491877],
+    ['Q', 18.540032053029517, 3.473768970787649],
+    ['S', 36.59417653753378, 3.558989575281782],
+    ['U', 54.59499850372915, 3.773866816031282],
+    ['X', 72.54189825866828, 4.493319434586738],
+    ['D', -71.64567047698624, 4.42276246794583],
+    ['F', -53.69630889935463, 3.7572873479072846],
+    ['H', -35.692646332349995, 3.5526297201254144],
+    ['K', -17.636207367600818, 3.471348811723091],
+  ]) {
+    assert.ok(distance(mgrs('31' + band + 'EA'), { lat, lon }) <= 0.001, band);
+  }
+  assert.throws(() => mgrs('31PEA'), RangeError);
+});
